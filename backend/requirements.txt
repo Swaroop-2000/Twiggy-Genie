@@ -1,0 +1,9 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+httpx>=0.23.0
+python-dotenv>=1.0.0
+python-multipart>=0.0.9
+groq>=0.13.0
+# Optional: uncomment when connecting to PostgreSQL (Neon / Supabase)
+# psycopg[binary]>=3.2.0
