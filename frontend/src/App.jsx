@@ -666,6 +666,7 @@ export default function App() {
             onNavigateExplore={() => setActiveTab("explore")}
             onOpenGroupOrder={() => setShowGroupOrder(true)}
             openGroupRoomsCount={openGroupRoomsCount}
+            minimizedGroup={minimizedGroup}
             className="mobile-visible"
           />
         )}
