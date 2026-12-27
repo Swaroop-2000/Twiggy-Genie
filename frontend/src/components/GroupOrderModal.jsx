@@ -595,10 +595,23 @@ export default function GroupOrderModal({
               <p className="muted" style={{ margin: 0, fontSize: "0.84rem" }}>
                 Select one of your existing rooms below, or start a new group order.
               </p>
+              {!cart?.is_empty && (
+                <label className="grp-include-toggle" style={{ marginTop: "8px" }}>
+                  <input
+                    type="checkbox"
+                    checked={includeCart}
+                    onChange={(e) => setIncludeCart(e.target.checked)}
+                  />
+                  <span>
+                    Include my current cart items{" "}
+                    <small>({(cart?.items || []).reduce((s, it) => s + (it.quantity || 0), 0)} item(s))</small>
+                  </span>
+                </label>
+              )}
               <button
                 type="button"
                 className="btn secondary"
-                style={{ alignSelf: "flex-start" }}
+                style={{ alignSelf: "flex-start", marginTop: "6px" }}
                 onClick={() => setSkipRestore(true)}
               >
                 + New Room
