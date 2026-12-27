@@ -2,6 +2,48 @@
 
 Complete full-stack project combining the **Twiggy Commerce API**, **Streamable HTTP MCP server (`/mcp`)**, **Groq-powered Genie agent & Whisper voice ordering**, and a modern, responsive **React SaaS frontend**.
 
+## Live Deployment
+
+- **Web App (Vercel):** https://twiggy-genie-eight-taupe.vercel.app
+- **Backend API & Health (Render):** https://twiggy-genie-b1v2.onrender.com/health
+- **Remote MCP Server (Streamable HTTP):** `https://twiggy-genie-b1v2.onrender.com/mcp`
+- **Eval Token Endpoint:** `POST https://twiggy-genie-b1v2.onrender.com/api/eval/token`
+- **Public GitHub Repo:** https://github.com/Swaroop-2000/Twiggy-Genie
+
+*(Render free tier may take ~30–50s to wake up on the first request after 15 min idle.)*
+
+## Feature Status
+
+| Area | Status | Details |
+| --- | --- | --- |
+| **M1 — Auth & Profile** | Done | Signup/login, Google OAuth, Forgot Password Email OTP, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, address & default budget; per-user isolation. |
+| **M2 — Commerce API** | Done | 120 restaurants & 3,000 dishes in Neon Postgres; filters + distance-based ETA; order lifecycle simulator (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`); closed-restaurant rules. |
+| **M3 — MCP Server (`/mcp`)** | Done | Streamable HTTP JSON-RPC 2.0 with Bearer auth and all 8 exact tools (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). |
+| **M4 — Genie Agent** | Done | Multi-turn edits, clarifying questions, cart preview & explicit confirmation before ordering on the same 8 MCP tools. |
+| **M5 — Guardrails in Code** | Done | Enforced in `guardrails.py` & `commerce.py`: allergens, diet, closed restaurants, server-minted single-use `confirmation_id`, >₹2,000 re-confirmation, prompt-injection defense. |
+| **M6 — Evals Harness** | Done | `backend/scripts/run_evals.py` — **28/30 (93.3%) pass, 0 hard safety violations**. |
+| **G1 — Streaming + Tool Trace** | Done | Live SSE replies with expandable tool-call trace in Genie Chat. |
+| **G2 — Preference Memory** | Done | *"Your usual"* reorder card + Neon-synced chat history & pinned chats. |
+| **G3 — Live Order Tracking** | Done | Real-time status progression in chat & Orders page. |
+| **Bonus Features** | Done | **Voice in/out** (Groq Whisper + speech synthesis), **Hinglish**, **Group Orders** (shared link + per-member split), **Time/Weather suggestions**, **Vision (`qwen/qwen3.8-27b`)** & **Document upload** (PDF/DOCX/XLSX/CSV/TXT/JSON/MD). |
+
+## Test Logins & Automated Eval Token
+
+Any visitor can sign up directly with email/password or **Sign in with Google**, or mint an isolated test user via the required contract:
+
+```bash
+curl -X POST https://twiggy-genie-b1v2.onrender.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+```
+
+Use the returned `token` as `Authorization: Bearer <token>` for `/api/*` and `/mcp`.
+
+## AI Usage Log
+
+- **Coding & architecture assistant:** Google Antigravity — used for full-stack scaffolding, UI polish, debugging, responsive mobile optimization, and deployment setup.
+- **Runtime LLMs (server-side via Groq):** `openai/gpt-oss-120b` (Genie agent & tool calling), `qwen/qwen3.8-27b` (multimodal image/diet-chart analysis), and `whisper-large-v3-turbo` (English & Hinglish speech-to-text).
+
 ## Project Structure
 
 ```text
