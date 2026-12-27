@@ -37,6 +37,7 @@ export default function CartDrawer({
   onNavigateExplore,
   onOpenGroupOrder,
   openGroupRoomsCount = 0,
+  minimizedGroup = null,
   className = "",
 }) {
   const [preview, setPreview] = useState(null);
@@ -463,16 +464,32 @@ export default function CartDrawer({
         )}
       </div>
 
-      {!loading && !cart?.is_empty && (
+      {!loading && (!cart?.is_empty || minimizedGroup) && (
         <div className="cart-footer">
-          <button
-            type="button"
-            className="btn primary full lg"
-            onClick={handlePreview}
-            disabled={busy}
-          >
-            {busy ? "Validating safety..." : "Preview Order"}
-          </button>
+          {minimizedGroup && (
+            <button
+              type="button"
+              className="cart-grp-dock-pill"
+              onClick={minimizedGroup.restore}
+              title="Restore Group Order dialog"
+            >
+              <span className="grp-min-dot" />
+              <span className="grp-min-code">{minimizedGroup.code}</span>
+              <span className="grp-min-meta">
+                {minimizedGroup.item_count} item{minimizedGroup.item_count === 1 ? "" : "s"} · ₹{minimizedGroup.total_amount}
+              </span>
+            </button>
+          )}
+          {!cart?.is_empty && (
+            <button
+              type="button"
+              className="btn primary full lg"
+              onClick={handlePreview}
+              disabled={busy}
+            >
+              {busy ? "Validating safety..." : "Preview Order"}
+            </button>
+          )}
         </div>
       )}
 

@@ -60,6 +60,7 @@ export default function App() {
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showGroupOrder, setShowGroupOrder] = useState(false);
+  const [minimizedGroup, setMinimizedGroup] = useState(null);
   const [showBudgetBuilder, setShowBudgetBuilder] = useState(false);
   const [openGroupRoomsCount, setOpenGroupRoomsCount] = useState(0);
   const [groupCode, setGroupCode] = useState(() => {
@@ -678,6 +679,7 @@ export default function App() {
         onNavigateExplore={() => setActiveTab("explore")}
         onOpenGroupOrder={() => setShowGroupOrder(true)}
         openGroupRoomsCount={openGroupRoomsCount}
+        minimizedGroup={minimizedGroup}
       />
 
       <BudgetMealModal
@@ -701,6 +703,7 @@ export default function App() {
           setShowGroupOrder(false);
           setGroupCode(code);
         }}
+        onMinimizedChange={setMinimizedGroup}
         onClose={() => {
           setShowGroupOrder(false);
           refreshOpenGroupCount();

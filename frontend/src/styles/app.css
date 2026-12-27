@@ -12657,16 +12657,42 @@ body::-webkit-scrollbar-thumb:hover,
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
 }
 
-/* Desktop: sleek top-center Dynamic Island pill (never covers Send or Preview Order at any screen width) */
+/* Dock minimized Group Order pill cleanly inside Desktop Live Cart rail (zero overlap at any width!) */
+.cart-grp-dock-pill {
+  display: none;
+}
+
 @media (min-width: 901px) {
   .grp-min-pill {
-    top: 14px;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    transform: translateX(-50%);
+    display: none !important;
   }
-  .grp-min-pill:hover {
-    transform: translateX(-50%) translateY(1px);
+  .cart-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cart-grp-dock-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(249, 93, 31, 0.38);
+    background: linear-gradient(135deg, rgba(24, 27, 36, 0.96) 0%, rgba(15, 18, 26, 0.98) 100%);
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    transition: border-color 0.16s ease, transform 0.12s ease, background 0.16s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cart-grp-dock-pill:hover {
+    border-color: rgba(255, 178, 138, 0.72);
+    transform: translateY(-1px);
   }
 }

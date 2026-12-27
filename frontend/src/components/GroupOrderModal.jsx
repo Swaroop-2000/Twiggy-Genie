@@ -33,6 +33,7 @@ export default function GroupOrderModal({
   cart,
   onClose,
   onOpenRoom,
+  onMinimizedChange,
   onCartUpdate,
   onNotify,
 }) {
@@ -426,6 +427,20 @@ export default function GroupOrderModal({
       setImporting(false);
     }
   };
+
+  useEffect(() => {
+    if (!onMinimizedChange) return;
+    if (open && minimized) {
+      onMinimizedChange({
+        code: group?.code || "Group Order",
+        item_count: group?.item_count ?? 0,
+        total_amount: group?.total_amount ?? 0,
+        restore: () => setMinimized(false),
+      });
+    } else {
+      onMinimizedChange(null);
+    }
+  }, [open, minimized, group?.code, group?.item_count, group?.total_amount, onMinimizedChange]);
 
   if (!open) return null;
 
