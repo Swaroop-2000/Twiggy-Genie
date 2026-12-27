@@ -72,11 +72,35 @@ def _ensure_pin_column(db: Any) -> None:
         _PIN_COL_CHECKED = True
         return
     except Exception:
-        pass
+        # In PostgreSQL, a failed SELECT aborts the current transaction until rolled back.
+        conn = getattr(db, "_conn", None)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
     try:
-        db.execute("ALTER TABLE chat_sessions ADD COLUMN is_pinned INTEGER DEFAULT 0")
+        db.execute("ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS is_pinned INTEGER DEFAULT 0")
+        conn = getattr(db, "_conn", None)
+        if conn is not None:
+            conn.commit()
     except Exception:
-        pass
+        conn = getattr(db, "_conn", None)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        try:
+            db.execute("ALTER TABLE chat_sessions ADD COLUMN is_pinned INTEGER DEFAULT 0")
+            if conn is not None:
+                conn.commit()
+        except Exception:
+            if conn is not None:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
     _PIN_COL_CHECKED = True
 
 
