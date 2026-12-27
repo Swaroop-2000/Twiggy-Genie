@@ -431,12 +431,19 @@ export default function GroupOrderModal({
     }
   };
 
-  // Seed immediately from cached rooms in App.jsx for instant 0ms open
+  // Seed immediately from cached rooms in App.jsx for instant 0ms open (and avoid flashing intro screen!)
   useEffect(() => {
-    if (open && Array.isArray(initialRooms) && initialRooms.length > 0 && myRooms.length === 0) {
+    if (!open || !Array.isArray(initialRooms) || initialRooms.length === 0) return;
+    if (myRooms.length === 0) {
       setMyRooms(initialRooms);
     }
-  }, [open, initialRooms, myRooms.length]);
+    if (!group && !skipRestore) {
+      const cachedOpen = initialRooms.find((g) => g.status === "OPEN");
+      if (cachedOpen) {
+        setGroup(cachedOpen);
+      }
+    }
+  }, [open, initialRooms, myRooms.length, group, skipRestore]);
 
   useEffect(() => {
     if (!onMinimizedChange) return;
