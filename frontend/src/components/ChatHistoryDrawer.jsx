@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { sessionHasUserMessage } from "../utils/chatHistory";
 import { exportChatThread } from "../utils/chatPinExport";
@@ -64,6 +64,8 @@ export default function ChatHistoryDrawer({
   const [query, setQuery] = useState("");
   const [editingId, setEditingId] = useState("");
   const [renameDraft, setRenameDraft] = useState("");
+  const bodyRef = useRef(null);
+  const savedScrollTopRef = useRef(0);
 
   useEffect(() => {
     if (!open) {
@@ -71,11 +73,19 @@ export default function ChatHistoryDrawer({
       setRenameDraft("");
       return;
     }
+    const restoreId = requestAnimationFrame(() => {
+      if (bodyRef.current && savedScrollTopRef.current > 0) {
+        bodyRef.current.scrollTop = savedScrollTopRef.current;
+      }
+    });
     const onKeyDown = (e) => {
       if (e.key === "Escape" && !editingId) onClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(restoreId);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open, editingId, onClose]);
 
   const savedSessions = useMemo(
@@ -206,7 +216,13 @@ export default function ChatHistoryDrawer({
             </div>
 
             {/* Grouped Scrollable Thread List */}
-            <div className="chd-body">
+            <div
+              ref={bodyRef}
+              className="chd-body"
+              onScroll={(e) => {
+                savedScrollTopRef.current = e.currentTarget.scrollTop;
+              }}
+            >
               {savedSessions.length === 0 ? (
                 <div className="chd-empty">
                   <div className="chd-empty-icon">
