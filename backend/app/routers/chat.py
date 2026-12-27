@@ -36,7 +36,7 @@ class ChatRequest(BaseModel):
     images: list[str] = Field(default_factory=list, max_length=4)
 
 
-VISION_MODEL = "qwen/qwen3.8-27b"
+VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
 
 def _analyze_images_with_groq_vision(client: Any, images: list[str], user_text: str) -> str | None:
