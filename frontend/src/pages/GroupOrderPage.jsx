@@ -284,25 +284,34 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
     <div className="grp-page">
       <header className="grp-page-top">
         {isHost ? (
-          <button type="button" className="btn-inline back-link" onClick={onExit}>
-            <IconArrowLeft size={16} />
-            <span>
-              Back<span className="grp-desktop-label"> to Twiggy Genie</span>
-            </span>
-          </button>
-        ) : (
-          <span className="grp-header-spacer" aria-hidden="true" />
-        )}
+          <>
+            <button type="button" className="btn-inline back-link" onClick={onExit}>
+              <IconArrowLeft size={16} />
+              <span>
+                Back<span className="grp-desktop-label"> to Twiggy Genie</span>
+              </span>
+            </button>
 
-        <div className="grp-brand-row">
-          <div className="brand-mark is-genie-logo">
-            <GenieLogo size={30} mode="idle" glow={false} />
+            <div className="grp-brand-row">
+              <div className="brand-mark is-genie-logo">
+                <GenieLogo size={30} mode="idle" glow={false} />
+              </div>
+              <strong>
+                <span className="grp-desktop-label">Group Order · </span>
+                {code.toUpperCase()}
+              </strong>
+            </div>
+          </>
+        ) : (
+          <div className="grp-brand-row grp-friend-brand">
+            <div className="brand-mark is-genie-logo">
+              <GenieLogo size={32} mode="idle" glow={false} />
+            </div>
+            <strong>
+              Twiggy Genie · {code.toUpperCase()}
+            </strong>
           </div>
-          <strong>
-            <span className="grp-desktop-label">Group Order · </span>
-            {code.toUpperCase()}
-          </strong>
-        </div>
+        )}
 
         <button type="button" className="grp-copy-btn" onClick={handleCopyLink}>
           {copied ? (
