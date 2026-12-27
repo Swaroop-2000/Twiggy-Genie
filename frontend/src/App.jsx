@@ -63,6 +63,7 @@ export default function App() {
   const [minimizedGroup, setMinimizedGroup] = useState(null);
   const [showBudgetBuilder, setShowBudgetBuilder] = useState(false);
   const [openGroupRoomsCount, setOpenGroupRoomsCount] = useState(0);
+  const [cachedGroupRooms, setCachedGroupRooms] = useState([]);
   const [groupCode, setGroupCode] = useState(() => {
     try {
       return (new URLSearchParams(window.location.search).get("group") || "").trim().toUpperCase();
@@ -74,12 +75,14 @@ export default function App() {
   const refreshOpenGroupCount = useCallback(async () => {
     if (!token) {
       setOpenGroupRoomsCount(0);
+      setCachedGroupRooms([]);
       return;
     }
     try {
       const res = await listMyGroupOrders(token);
-      const count = (res?.groups || []).filter((g) => g.status === "OPEN").length;
-      setOpenGroupRoomsCount(count);
+      const list = Array.isArray(res?.groups) ? res.groups : [];
+      setCachedGroupRooms(list);
+      setOpenGroupRoomsCount(list.filter((g) => g.status === "OPEN").length);
     } catch {
       // ignore
     }
@@ -695,6 +698,11 @@ export default function App() {
         open={showGroupOrder}
         token={token}
         cart={cart}
+        initialRooms={cachedGroupRooms}
+        onRoomsChange={(nextRooms) => {
+          setCachedGroupRooms(nextRooms);
+          setOpenGroupRoomsCount(nextRooms.filter((g) => g.status === "OPEN").length);
+        }}
         onOpenRoom={(code) => {
           const url = new URL(window.location.href);
           url.searchParams.set("group", code);

@@ -34,11 +34,13 @@ export default function GroupOrderModal({
   onClose,
   onOpenRoom,
   onMinimizedChange,
+  initialRooms = [],
+  onRoomsChange,
   onCartUpdate,
   onNotify,
 }) {
   const [group, setGroup] = useState(null);
-  const [myRooms, setMyRooms] = useState([]);
+  const [myRooms, setMyRooms] = useState(() => (Array.isArray(initialRooms) ? initialRooms : []));
   const [previousGroup, setPreviousGroup] = useState(null);
   const [skipRestore, setSkipRestore] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -74,6 +76,7 @@ export default function GroupOrderModal({
       const res = await listMyGroupOrders(token);
       const list = Array.isArray(res?.groups) ? res.groups : [];
       setMyRooms(list);
+      onRoomsChange?.(list);
       return list;
     } catch {
       return [];
@@ -427,6 +430,13 @@ export default function GroupOrderModal({
       setImporting(false);
     }
   };
+
+  // Seed immediately from cached rooms in App.jsx for instant 0ms open
+  useEffect(() => {
+    if (open && Array.isArray(initialRooms) && initialRooms.length > 0 && myRooms.length === 0) {
+      setMyRooms(initialRooms);
+    }
+  }, [open, initialRooms, myRooms.length]);
 
   useEffect(() => {
     if (!onMinimizedChange) return;
