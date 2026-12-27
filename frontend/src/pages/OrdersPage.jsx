@@ -183,23 +183,6 @@ function OrderCard({ token, order, orderKind = "single", onUpdated, onRemoved, o
               {cancelling ? "Cancelling..." : "Cancel"}
             </button>
           )}
-
-          {["DELIVERED", "CANCELLED"].includes(order.status) && (
-            <button
-              type="button"
-              className="gs-hist-icon-btn delete order-del-btn"
-              disabled={removing}
-              onClick={handleRemoveHistory}
-              title="Remove from order history"
-              aria-label={`Remove order ${order.order_id}`}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18" />
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-              </svg>
-            </button>
-          )}
         </div>
       </div>
 
