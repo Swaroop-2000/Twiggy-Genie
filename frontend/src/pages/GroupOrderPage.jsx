@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { addGroupOrderItem, deleteGroupOrderItem, fetchGroupOrder } from "../api";
+import GenieLogo from "../components/GenieLogo";
 
 function formatCountdown(expiresAtIso) {
   if (!expiresAtIso) return { label: "", urgent: false, expired: false };
@@ -282,16 +283,20 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
   return (
     <div className="grp-page">
       <header className="grp-page-top">
-        <button type="button" className="btn-inline back-link" onClick={onExit}>
-          <IconArrowLeft size={16} />
-          <span>
-            Back<span className="grp-desktop-label"> to Twiggy Genie</span>
-          </span>
-        </button>
+        {isHost ? (
+          <button type="button" className="btn-inline back-link" onClick={onExit}>
+            <IconArrowLeft size={16} />
+            <span>
+              Back<span className="grp-desktop-label"> to Twiggy Genie</span>
+            </span>
+          </button>
+        ) : (
+          <span className="grp-header-spacer" aria-hidden="true" />
+        )}
 
         <div className="grp-brand-row">
-          <div className="brand-mark">
-            <IconSparkles size={15} />
+          <div className="brand-mark is-genie-logo">
+            <GenieLogo size={30} mode="idle" glow={false} />
           </div>
           <strong>
             <span className="grp-desktop-label">Group Order · </span>
