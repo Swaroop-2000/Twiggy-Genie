@@ -538,7 +538,7 @@ export default function GroupOrderModal({
             </div>
           </div>
 
-          {!group ? (
+          {!group && (myRooms.length === 0 || skipRestore) ? (
             <div className="grp-intro">
               <p>
                 Share a link so friends can add their dishes from{" "}
@@ -589,6 +589,20 @@ export default function GroupOrderModal({
                   {creating ? "Creating link..." : "Create Shareable Link"}
                 </button>
               </div>
+            </div>
+          ) : !group ? (
+            <div className="grp-intro-compact">
+              <p className="muted" style={{ margin: 0, fontSize: "0.84rem" }}>
+                Select one of your existing rooms below, or start a new group order.
+              </p>
+              <button
+                type="button"
+                className="btn secondary"
+                style={{ alignSelf: "flex-start" }}
+                onClick={() => setSkipRestore(true)}
+              >
+                + New Room
+              </button>
             </div>
           ) : (
             <div className="grp-active">
