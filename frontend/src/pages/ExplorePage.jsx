@@ -45,6 +45,8 @@ export default function ExplorePage({ token, user, onCartUpdate, onNotify }) {
   const [menuLoading, setMenuLoading] = useState(false);
   const [addingId, setAddingId] = useState("");
 
+  const allergensKey = (user.allergens || []).slice().sort().join(",");
+
   const loadRestaurants = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -63,12 +65,30 @@ export default function ExplorePage({ token, user, onCartUpdate, onNotify }) {
     } finally {
       setLoading(false);
     }
-  }, [token, user.city, query, cuisine, maxPrice]);
+  }, [token, user.city, user.diet, allergensKey, query, cuisine, maxPrice]);
 
   useEffect(() => {
     const timer = setTimeout(loadRestaurants, 220);
     return () => clearTimeout(timer);
   }, [loadRestaurants]);
+
+  // Also refresh an open restaurant menu immediately if diet or allergens change
+  useEffect(() => {
+    if (!selectedRest?.id) return;
+    let cancelled = false;
+    setMenuLoading(true);
+    fetchRestaurantMenu(token, selectedRest.id, { safe_only: true })
+      .then((data) => {
+        if (!cancelled) setMenuData(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setMenuLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, selectedRest?.id, user.diet, allergensKey]);
 
   const openMenu = async (rest) => {
     setSelectedRest(rest);
