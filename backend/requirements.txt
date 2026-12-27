@@ -7,3 +7,7 @@ python-multipart>=0.0.9
 groq>=0.13.0
 # PostgreSQL driver (Neon / Supabase)
 psycopg[binary]>=3.2.0
+# Document attachment extractors (PDF, Word, Excel)
+pypdf>=4.0.0
+python-docx>=1.1.0
+openpyxl>=3.1.0
