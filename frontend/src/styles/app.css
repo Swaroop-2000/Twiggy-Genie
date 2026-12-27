@@ -12657,10 +12657,16 @@ body::-webkit-scrollbar-thumb:hover,
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
 }
 
-/* Keep minimized Group Order pill clear of the right Cart rail's Preview Order button on desktop */
+/* Desktop: sleek top-center Dynamic Island pill (never covers Send or Preview Order at any screen width) */
 @media (min-width: 901px) {
   .grp-min-pill {
-    right: 356px;
-    bottom: 20px;
+    top: 14px;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  .grp-min-pill:hover {
+    transform: translateX(-50%) translateY(1px);
   }
 }
