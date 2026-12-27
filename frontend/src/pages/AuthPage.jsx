@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { checkEmailExists, forgotPassword, googleAuthLogin, loginUser, resetPassword, signupUser } from "../api";
+import GenieLogo from "../components/GenieLogo";
 import {
   IconAlert,
   IconArrowLeft,
@@ -484,8 +485,8 @@ export default function AuthPage({ onAuthSuccess }) {
           >
             <div className="lg-brand-row">
               <div className="lg-brand">
-                <div className="brand-mark lg">
-                  <IconSparkles size={20} />
+                <div className="brand-mark lg is-genie-logo">
+                  <GenieLogo size={42} mode="idle" glow={false} />
                 </div>
                 <div>
                   <div className="auth-brand-title">Twiggy Genie</div>
@@ -585,8 +586,8 @@ export default function AuthPage({ onAuthSuccess }) {
             transition={{ duration: 0.32, delay: contentVisible ? 0.03 : 0, ease: GLASS_EASE }}
           >
             <div className="lg-mobile-brand">
-              <div className="brand-mark">
-                <IconSparkles size={16} />
+              <div className="brand-mark is-genie-logo">
+                <GenieLogo size={32} mode="idle" glow={false} />
               </div>
               <strong>Twiggy Genie</strong>
             </div>

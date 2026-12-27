@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { searchRestaurants } from "../api";
 import PinnedHero from "../components/PinnedHero";
+import GenieLogo from "../components/GenieLogo";
 
 gsap.registerPlugin(ScrollTrigger);
 import {
@@ -1358,8 +1359,8 @@ export default function ShowcasePage({
       <header className="sc-topbar">
         <div className="sc-topbar-inner">
           <div className="sc-brand">
-            <div className="brand-mark">
-              <IconSparkles size={16} />
+            <div className="brand-mark is-genie-logo">
+              <GenieLogo size={34} mode="idle" glow={false} />
             </div>
             <div>
               <div className="sc-brand-name">Twiggy Genie</div>

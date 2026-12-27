@@ -15,6 +15,7 @@ import {
 import CartDrawer from "./components/CartDrawer";
 import BudgetMealModal from "./components/BudgetMealModal";
 import ChatHistoryDrawer from "./components/ChatHistoryDrawer";
+import GenieLogo from "./components/GenieLogo";
 import GroupOrderModal from "./components/GroupOrderModal";
 import LogoutModal from "./components/LogoutModal";
 import {
@@ -415,8 +416,8 @@ export default function App() {
     return (
       <div className="boot-screen">
         <div className="boot-card">
-          <div className="brand-mark lg">
-            <IconSparkles size={20} />
+          <div className="brand-mark lg is-genie-logo">
+            <GenieLogo size={54} mode="thinking" />
           </div>
           <span className="muted">Loading Twiggy Genie...</span>
         </div>
@@ -503,8 +504,8 @@ export default function App() {
               <line x1="4" y1="17.5" x2="15" y2="17.5" />
             </svg>
           </button>
-          <div className="brand-mark">
-            <IconSparkles size={16} />
+          <div className="brand-mark is-genie-logo">
+            <GenieLogo size={30} mode="idle" glow={false} />
           </div>
           <strong>Twiggy Genie</strong>
           <span className="pill emerald">{user.diet}</span>

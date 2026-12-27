@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { sessionHasUserMessage } from "../utils/chatHistory";
 import { getPinnedChatIds, togglePinnedChatId } from "../utils/chatPinExport";
 import ChatActionSheet from "./ChatActionSheet";
+import GenieLogo from "./GenieLogo";
 import {
   IconCompass,
   IconLogout,
@@ -129,8 +130,8 @@ export default function Sidebar({
 
         {/* Brand Lockup */}
         <div className="gs-brand">
-          <div className="brand-mark gs-brand-mark">
-            <IconSparkles size={17} />
+          <div className="brand-mark gs-brand-mark is-genie-logo">
+            <GenieLogo size={36} mode="idle" glow={false} />
           </div>
           {!collapsed && (
             <div className="gs-brand-text">

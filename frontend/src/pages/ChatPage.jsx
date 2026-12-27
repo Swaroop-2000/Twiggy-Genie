@@ -16,6 +16,7 @@ import ChatDishCards from "../components/ChatDishCards";
 import ChatMessageActions from "../components/ChatMessageActions";
 import ChatOrderTracker from "../components/ChatOrderTracker";
 import DishCustomizeModal from "../components/DishCustomizeModal";
+import GenieLogo from "../components/GenieLogo";
 import MoodWeatherCard from "../components/MoodWeatherCard";
 import { computePreferenceMemory } from "../utils/preferenceMemory";
 import {
@@ -1142,6 +1143,30 @@ export default function ChatPage({
           </section>
         )}
 
+        {/* Meta AI / WhatsApp-style centered Speaking Logo hero for New Chat */}
+        {!messages.some((m) => m.role === "user") && (
+          <motion.div
+            className="genie-empty-hero"
+            initial={{ opacity: 0, scale: 0.94, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <GenieLogo
+              size={92}
+              mode={busy ? "thinking" : "speaking"}
+              label="Twiggy Genie AI"
+            />
+            <h2 className="genie-empty-hero-name">Twiggy Genie</h2>
+            <p className="genie-empty-hero-sub">
+              Ask naturally in English or Hinglish — voice, menus &amp; safe ordering enforced in code.
+            </p>
+            <span className="genie-empty-hero-pill">
+              <span className="genie-empty-hero-dot" aria-hidden="true" />
+              {user.diet === "nonveg" ? "Non-Veg" : user.diet.charAt(0).toUpperCase() + user.diet.slice(1)} Guard Active
+            </span>
+          </motion.div>
+        )}
+
         {messages.map((m, idx) => {
           const isEditing = m.role === "user" && editingIdx === idx;
           const fbKey = `${user.id || "u"}_${session?.id || "s"}_${idx}_${String(m.content || "").slice(0, 24)}`;
@@ -1156,8 +1181,18 @@ export default function ChatPage({
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
               {m.role === "assistant" && (
-                <div className="msg-avatar">
-                  <IconSparkles size={15} />
+                <div className="msg-avatar is-genie-logo">
+                  <GenieLogo
+                    size={32}
+                    glow={false}
+                    mode={
+                      speakingIdx === idx
+                        ? "speaking"
+                        : busy && idx === latestAssistantIdx
+                          ? "thinking"
+                          : "idle"
+                    }
+                  />
                 </div>
               )}
 
