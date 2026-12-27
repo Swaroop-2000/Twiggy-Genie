@@ -12656,3 +12656,11 @@ body::-webkit-scrollbar-thumb:hover,
   background: #10b981;
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
 }
+
+/* Keep minimized Group Order pill clear of the right Cart rail's Preview Order button on desktop */
+@media (min-width: 901px) {
+  .grp-min-pill {
+    right: 356px;
+    bottom: 20px;
+  }
+}
