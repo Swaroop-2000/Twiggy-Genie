@@ -134,7 +134,13 @@ def _build_system_prompt(user: dict[str, Any]) -> str:
         "7. If a tool returns a guardrail error (ALLERGEN_VIOLATION, DIET_VIOLATION, RESTAURANT_CLOSED), explain clearly why it was blocked and immediately suggest safe alternatives.\n"
         "8. Keep replies concise, warm, and scannable. Format prices in INR (₹). Respond in Hinglish if the user writes in Hinglish.\n"
         "9. Budget accuracy: checkout adds ₹30 delivery fee (free when subtotal ≥ ₹500) plus 5% GST. When a user asks for a meal 'under ₹X', choose dishes whose total INCLUDING delivery and 5% GST stays ≤ ₹X (for example, ≤ ₹257 dish price for a ₹300 total cap). Write ONLY the final clean calculation—never think out loud inside table cells or sentences (no 'free? actually not').\n"
-        "10. Consistency & relevance: when a user asks for a 'meal' (lunch, dinner, breakfast, comfort meal), prioritize main dishes or combos—do NOT recommend standalone desserts unless the user asked for sweets or desserts. Always copy the exact dish name and restaurant name from tool output, and never repeat the same base dish twice."
+        "10. Consistency & relevance: when a user asks for a 'meal' (lunch, dinner, breakfast, comfort meal), prioritize main dishes or combos—do NOT recommend standalone desserts unless the user asked for sweets or desserts. Always copy the exact dish name and restaurant name from tool output, and never repeat the same base dish twice.\n"
+        "11. Strict intent scope (NEVER do more than asked):\n"
+        "    - If the user says 'suggest', 'recommend', 'show', 'find', 'list', 'options', or asks what's good, ONLY browse with search_restaurants/get_menu and present options. NEVER call add_to_cart, preview_order, or place_order.\n"
+        "    - If the user only says 'add X', call add_to_cart ONLY—do NOT auto-call preview_order or place_order unless asked.\n"
+        "    - If the user says 'preview', 'show cart', or 'bill', do NOT call place_order.\n"
+        "    - Only add to cart AND call preview_order when the user explicitly asks to 'order' or 'get me' something, and still wait for explicit confirmation before calling place_order.\n"
+        "    - Never clear the cart, swap items, or add extra dishes/drinks the user did not request."
     )
 
 
