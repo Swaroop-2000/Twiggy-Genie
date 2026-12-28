@@ -612,13 +612,23 @@ export default function PinnedHero({
                 {/* Dedicated GPU Canvas for real frame-by-frame WebP sequences (01 Dum Biryani!) */}
                 <div className="ph-dish-layer ph-seq-layer">
                   {d.sequence && (
-                    <canvas
-                      ref={(el) => {
-                        if (el) canvasRefs.current[d.key] = el;
-                      }}
-                      className="ph-seq-canvas"
-                      aria-label={d.title}
-                    />
+                    <>
+                      <img
+                        src={`${d.sequence.basePath}001${d.sequence.ext}`}
+                        alt=""
+                        aria-hidden="true"
+                        className="ph-seq-poster"
+                        fetchPriority={d.key === dishes[0]?.key ? "high" : "auto"}
+                        decoding="sync"
+                      />
+                      <canvas
+                        ref={(el) => {
+                          if (el) canvasRefs.current[d.key] = el;
+                        }}
+                        className="ph-seq-canvas"
+                        aria-label={d.title}
+                      />
+                    </>
                   )}
                 </div>
 

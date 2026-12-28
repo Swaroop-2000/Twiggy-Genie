@@ -3230,7 +3230,21 @@ body {
   place-items: center;
   will-change: transform, opacity;
 }
+.ph-seq-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
+}
+
 .ph-seq-canvas {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: block;
