@@ -24,54 +24,110 @@ async function handleJson(res) {
   return data;
 }
 
+const WAKE_RETRY_STATUSES = new Set([502, 503, 504]);
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function wakeBackend() {
+  if (!API_BASE) return;
+  fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
+}
+
+async function fetchWithWakeRetry(url, options = {}, { onWake, retries = 3, baseDelayMs = 2500 } = {}) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (WAKE_RETRY_STATUSES.has(res.status) && attempt < retries) {
+        onWake?.(attempt + 1);
+        await sleep(baseDelayMs * (attempt + 1));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        onWake?.(attempt + 1);
+        await sleep(baseDelayMs * (attempt + 1));
+        continue;
+      }
+    }
+  }
+  const err = new Error("Server is still waking up. Please try again in a few seconds.");
+  err.cause = lastErr;
+  throw err;
+}
+
 export async function checkEmailExists(email) {
   const qs = new URLSearchParams({ email: String(email || "").trim() });
   const res = await fetch(`${API_BASE}/api/auth/check-email?${qs.toString()}`);
   return handleJson(res);
 }
 
-export async function signupUser(payload) {
-  const res = await fetch(`${API_BASE}/api/auth/signup`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+export async function signupUser(payload, opts) {
+  const res = await fetchWithWakeRetry(
+    `${API_BASE}/api/auth/signup`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
   return handleJson(res);
 }
 
-export async function loginUser(payload) {
-  const res = await fetch(`${API_BASE}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+export async function loginUser(payload, opts) {
+  const res = await fetchWithWakeRetry(
+    `${API_BASE}/api/auth/login`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
   return handleJson(res);
 }
 
-export async function googleAuthLogin(payload) {
-  const res = await fetch(`${API_BASE}/api/auth/google`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+export async function googleAuthLogin(payload, opts) {
+  const res = await fetchWithWakeRetry(
+    `${API_BASE}/api/auth/google`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
   return handleJson(res);
 }
 
-export async function forgotPassword(email) {
-  const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
+export async function forgotPassword(email, opts) {
+  const res = await fetchWithWakeRetry(
+    `${API_BASE}/api/auth/forgot-password`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    },
+    opts
+  );
   return handleJson(res);
 }
 
-export async function resetPassword(payload) {
-  const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+export async function resetPassword(payload, opts) {
+  const res = await fetchWithWakeRetry(
+    `${API_BASE}/api/auth/reset-password`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    opts
+  );
   return handleJson(res);
 }
 

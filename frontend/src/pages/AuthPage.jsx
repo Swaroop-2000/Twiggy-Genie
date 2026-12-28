@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { checkEmailExists, forgotPassword, googleAuthLogin, loginUser, resetPassword, signupUser } from "../api";
+import { checkEmailExists, forgotPassword, googleAuthLogin, loginUser, resetPassword, signupUser, wakeBackend } from "../api";
 import GenieLogo from "../components/GenieLogo";
 import {
   IconAlert,
@@ -50,6 +50,11 @@ export default function AuthPage({ onAuthSuccess }) {
   const [duplicateEmailDetected, setDuplicateEmailDetected] = useState(false);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Silently wake Render backend when the auth screen opens so login feels instant
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   // Forgot Password / Set Password via 6-digit Email OTP
   const [fpOpen, setFpOpen] = useState(false);
@@ -319,18 +324,25 @@ export default function AuthPage({ onAuthSuccess }) {
             return;
           }
           try {
-            const data = await googleAuthLogin({
-              access_token: resp.access_token,
-              city,
-              address,
-              diet,
-              allergens,
-              default_budget: Number(budget) || 500,
-            });
+            const data = await googleAuthLogin(
+              {
+                access_token: resp.access_token,
+                city,
+                address,
+                diet,
+                allergens,
+                default_budget: Number(budget) || 500,
+              },
+              {
+                onWake: () => setNotice("Waking up server, please wait a moment..."),
+              }
+            );
+            setNotice("");
             onAuthSuccess(data.token, data.user, {
               isNewUser: Boolean(data.is_new_user),
             });
           } catch (err) {
+            setNotice("");
             setError(err.message || "Could not complete Google sign-in.");
           } finally {
             setLoading(false);
@@ -409,21 +421,29 @@ export default function AuthPage({ onAuthSuccess }) {
     }
     setLoading(true);
     try {
+      const wakeOpts = {
+        onWake: () => setNotice("Waking up server, please wait a moment..."),
+      };
       const data =
         mode === "login"
-          ? await loginUser({ email: cleanEmail, password })
-          : await signupUser({
-              email: cleanEmail,
-              password,
-              name: name.trim(),
-              city,
-              address: address.trim(),
-              diet,
-              allergens,
-              default_budget: Number(budget) || 500,
-            });
+          ? await loginUser({ email: cleanEmail, password }, wakeOpts)
+          : await signupUser(
+              {
+                email: cleanEmail,
+                password,
+                name: name.trim(),
+                city,
+                address: address.trim(),
+                diet,
+                allergens,
+                default_budget: Number(budget) || 500,
+              },
+              wakeOpts
+            );
+      setNotice("");
       onAuthSuccess(data.token, data.user);
     } catch (err) {
+      setNotice("");
       if (isSignup && err?.status === 409) {
         setDuplicateEmailDetected(true);
         setError("An account with this email already exists. Please sign in instead.");
