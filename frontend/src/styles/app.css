@@ -5484,39 +5484,82 @@ body {
 @media (max-width: 520px) {
   .lg-stage {
     padding:
-      max(14px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-top))
       max(12px, env(safe-area-inset-right))
-      max(18px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-bottom))
       max(12px, env(safe-area-inset-left));
   }
   .lg-shell-morph {
     border-radius: 22px;
   }
   .lg-form-inner {
-    padding: 22px 18px 20px;
+    padding: 16px 16px 14px;
   }
-  .lg-mode-switch-prompt {
-    margin-top: 14px;
-    font-size: 0.86rem;
-    min-height: 36px;
+  .lg-mobile-brand {
+    margin-bottom: 10px;
   }
-  .lg-mode-switch-prompt .lg-forgot-link {
-    padding: 10px 6px;
-    margin: -10px -6px;
+  .lg-form-inner .lg-form-head {
+    margin-bottom: 8px;
   }
-  .lg-form-inner .grid-2 {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .lg-form-inner .lg-form-head h2 {
+    font-size: 1.38rem;
+    margin-bottom: 2px;
+  }
+  .lg-form-inner .lg-form-head p {
+    font-size: 0.8rem;
+  }
+  .lg-form-inner .lg-segmented {
+    padding: 3px;
+  }
+  .lg-form-inner .lg-segmented button {
+    padding: 7px 10px;
+  }
+  .lg-form-inner .lg-seg-toggle {
+    margin-bottom: 8px;
+  }
+  .lg-form-inner .lg-step-bar {
+    margin-bottom: 8px;
+  }
+  .lg-form-inner .stack-md {
+    gap: 8px;
+  }
+  .lg-form-inner .lg-field {
+    gap: 3px;
   }
   .lg-field input,
   .lg-select-trigger,
   .fp-otp-input {
     font-size: 16px;
+    padding: 8px 12px;
+  }
+  .lg-form-inner .auth-actions-row,
+  .lg-form-inner .lg-btn-primary {
+    margin-top: 10px;
   }
   .lg-btn-primary,
   .lg-btn-google,
   .fp-modal-card .btn {
-    min-height: 46px;
+    min-height: 44px;
+  }
+  .lg-form-inner .lg-divider {
+    margin: 8px 0;
+  }
+  .lg-mode-switch-prompt {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    min-height: 30px;
+  }
+  .lg-mode-switch-prompt .lg-forgot-link {
+    padding: 8px 6px;
+    margin: -8px -6px;
+  }
+  .lg-form-inner .lg-form-foot {
+    margin-top: 8px;
+    font-size: 0.67rem;
+  }
+  .lg-form-inner .grid-2 {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
   .logout-card,
   .fp-modal-card {
@@ -5527,15 +5570,15 @@ body {
 
 @media (max-width: 390px) {
   .lg-form-inner {
-    padding: 18px 14px 18px;
+    padding: 14px 14px 12px;
   }
   .lg-mode-switch-prompt {
-    margin-top: 12px;
-    font-size: 0.83rem;
+    margin-top: 8px;
+    font-size: 0.8rem;
   }
-  .lg-form-foot {
-    margin-top: 10px;
-    font-size: 0.68rem;
+  .lg-form-inner .lg-form-foot {
+    margin-top: 6px;
+    font-size: 0.65rem;
   }
 }
 
