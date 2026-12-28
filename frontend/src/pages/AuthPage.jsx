@@ -999,6 +999,19 @@ export default function AuthPage({ onAuthSuccess }) {
               </>
             )}
 
+            {isSignup && (
+              <p className="lg-mode-switch-prompt">
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  className="lg-forgot-link"
+                  onClick={() => switchMode("login")}
+                >
+                  Sign in
+                </button>
+              </p>
+            )}
+
             <div className="lg-form-foot">
               <IconShield size={12} />
               <span>PBKDF2 · HS256 JWT · Server-side safety guardrails</span>

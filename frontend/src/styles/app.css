@@ -5029,6 +5029,13 @@ body {
   border-color: rgba(255, 255, 255, 0.34);
 }
 
+.lg-mode-switch-prompt {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
 .lg-form-foot {
   margin-top: 16px;
   display: flex;
