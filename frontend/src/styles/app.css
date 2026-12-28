@@ -5418,6 +5418,11 @@ body {
     max-width: 460px;
     border-radius: 24px;
     overflow: hidden;
+    transform: translateZ(0);
+    will-change: transform, opacity;
+    transition: none;
+    backdrop-filter: blur(8px) saturate(132%);
+    -webkit-backdrop-filter: blur(8px) saturate(132%);
   }
   .lg-center-seam { display: none; }
   .lg-curtain { display: none; }
