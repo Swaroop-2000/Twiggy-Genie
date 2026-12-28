@@ -2784,6 +2784,9 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
+  align-content: start;
+  overflow-anchor: none;
+  min-height: 360px;
 }
 .sv-menu-item {
   display: flex;

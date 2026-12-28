@@ -1310,7 +1310,7 @@ export default function ShowcasePage({
       ScrollTrigger.refresh();
     }, 120);
     return () => clearTimeout(t);
-  }, [dbDishes.length, activeMenuTab, showLoader]);
+  }, [dbDishes.length, showLoader]);
 
   const filteredMenuDishes = useMemo(() => {
     if (activeMenuTab === "ALL") return dbDishes.slice(0, 12);
