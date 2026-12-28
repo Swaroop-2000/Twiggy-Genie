@@ -3202,6 +3202,8 @@ body {
   position: relative;
   width: min(560px, 46vw);
   aspect-ratio: 1 / 1;
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
 }
 .ph-dish-layer {
   position: absolute;
@@ -3228,7 +3230,6 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  will-change: transform, opacity;
 }
 .ph-seq-poster {
   position: absolute;
@@ -3238,8 +3239,6 @@ body {
   object-fit: cover;
   pointer-events: none;
   z-index: 0;
-  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
-  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
 }
 
 .ph-seq-canvas {
@@ -3248,9 +3247,6 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  /* Soft elliptical radial mask dissolves dark studio edges invisibly into #0b0d13 */
-  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
-  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 40%, rgba(0, 0, 0, 0.56) 62%, transparent 90%);
 }
 
 /* Independent scroll-driven spice / ember depth particles */
@@ -3494,7 +3490,7 @@ body {
     width: min(360px, 78vw);
     aspect-ratio: 4 / 3;
   }
-  .ph-seq-canvas {
+  .ph-plate-stack {
     -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.54) 62%, transparent 90%);
     mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.54) 62%, transparent 90%);
   }

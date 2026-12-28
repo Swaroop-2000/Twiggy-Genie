@@ -619,7 +619,7 @@ export default function PinnedHero({
                         aria-hidden="true"
                         className="ph-seq-poster"
                         fetchPriority={d.key === dishes[0]?.key ? "high" : "auto"}
-                        decoding="sync"
+                        decoding="async"
                       />
                       <canvas
                         ref={(el) => {

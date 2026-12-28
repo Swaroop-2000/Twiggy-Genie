@@ -1168,6 +1168,11 @@ export default function ShowcasePage({
   const { scrollYProgress: pageScroll } = useScroll();
   const barScaleX = useSpring(pageScroll, { stiffness: 180, damping: 30, restDelta: 0.001 });
 
+  // Always start at the top when switching back to Home from another tab
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   // Silky Lenis inertia scrolling synced 1:1 with GSAP ScrollTrigger (cleaned up when leaving Showcase)
   useEffect(() => {
     const prefersReduced =
