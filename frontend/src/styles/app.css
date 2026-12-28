@@ -5083,8 +5083,8 @@ body {
   z-index: 1;
   width: 100%;
   max-width: 980px;
-  height: min(636px, calc(100dvh - 48px));
-  min-height: min(540px, calc(100dvh - 40px));
+  height: min(670px, calc(100dvh - 36px));
+  min-height: min(520px, calc(100dvh - 28px));
   border-radius: 28px;
   overflow: hidden;
   transform-origin: center center;
@@ -5201,17 +5201,20 @@ body {
   overflow: hidden;
 }
 .lg-form-inner {
-  justify-content: center;
+  justify-content: safe center;
   gap: 0;
-  padding: clamp(16px, 2.2vh, 26px) clamp(24px, 2.6vw, 34px) clamp(14px, 1.8vh, 22px);
-  overflow: hidden;
+  padding: clamp(14px, 2vh, 24px) clamp(24px, 2.6vw, 34px) clamp(12px, 1.6vh, 20px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 193, 108, 0.35) transparent;
 }
 .lg-form-inner .lg-form-head {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   padding-top: 0;
 }
 .lg-form-inner .lg-form-head h2 {
-  font-size: clamp(1.45rem, 2.2vw, 1.75rem);
+  font-size: clamp(1.42rem, 2.1vw, 1.72rem);
   margin: 0 0 3px;
 }
 .lg-form-inner .lg-form-head p {
@@ -5219,26 +5222,29 @@ body {
   margin: 0;
 }
 .lg-form-inner .lg-seg-toggle {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .lg-form-inner .lg-step-bar {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .lg-form-inner .stack-md {
-  gap: 10px;
+  gap: 9px;
 }
 .lg-form-inner .lg-field {
   gap: 4px;
 }
 .lg-form-inner .lg-divider {
-  margin: 10px 0;
+  margin: 9px 0;
+}
+.lg-form-inner .lg-mode-switch-prompt {
+  margin-top: 8px;
 }
 .lg-form-inner .lg-form-foot {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .lg-form-inner .auth-actions-row,
 .lg-form-inner .lg-btn-primary {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 @media (max-height: 780px) {
   .lg-hero h1 { font-size: clamp(1.85rem, 3.2vw, 2.45rem); line-height: 1.05; }
@@ -5248,12 +5254,29 @@ body {
   .lg-stat-tile { padding: 8px 10px; }
   .lg-stat-tile strong { font-size: 1.18rem; }
   .lg-trust-foot { margin-top: 8px; font-size: 0.7rem; }
-  .lg-form-inner .lg-form-head { margin-bottom: 10px; }
-  .lg-form-inner .lg-seg-toggle { margin-bottom: 10px; }
-  .lg-form-inner .lg-step-bar { margin-bottom: 10px; }
-  .lg-form-inner .stack-md { gap: 8px; }
-  .lg-form-inner .lg-divider { margin: 8px 0; }
-  .lg-form-inner .lg-form-foot { margin-top: 8px; font-size: 0.7rem; }
+  .lg-form-inner { padding: 12px 24px 10px; }
+  .lg-form-inner .lg-form-head { margin-bottom: 8px; }
+  .lg-form-inner .lg-seg-toggle { margin-bottom: 8px; }
+  .lg-form-inner .lg-step-bar { margin-bottom: 8px; }
+  .lg-form-inner .stack-md { gap: 7px; }
+  .lg-form-inner .lg-field input,
+  .lg-form-inner .lg-select-trigger { padding: 8px 12px; }
+  .lg-form-inner .lg-btn-primary,
+  .lg-form-inner .lg-btn-google { min-height: 40px; padding-top: 9px; padding-bottom: 9px; }
+  .lg-form-inner .lg-divider { margin: 7px 0; }
+  .lg-form-inner .lg-mode-switch-prompt { margin-top: 6px; font-size: 0.78rem; }
+  .lg-form-inner .lg-form-foot { margin-top: 6px; font-size: 0.68rem; }
+}
+@media (max-height: 680px) and (min-width: 961px) {
+  .lg-stage { padding: 10px 16px; }
+  .lg-shell-morph { height: calc(100dvh - 20px); }
+  .lg-form-inner { padding: 10px 22px 8px; }
+  .lg-form-inner .lg-form-head h2 { font-size: 1.32rem; }
+  .lg-form-inner .lg-form-head p { font-size: 0.76rem; }
+  .lg-form-inner .lg-segmented button { padding: 6px 10px; }
+  .lg-form-inner .stack-md { gap: 6px; }
+  .lg-form-inner .lg-mode-switch-prompt { margin-top: 5px; font-size: 0.76rem; }
+  .lg-form-inner .lg-form-foot { margin-top: 5px; font-size: 0.66rem; }
 }
 .lg-form-head {
   padding-top: 4px;
