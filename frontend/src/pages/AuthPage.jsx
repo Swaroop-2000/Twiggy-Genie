@@ -638,8 +638,7 @@ export default function AuthPage({ onAuthSuccess }) {
             )}
 
             <form onSubmit={handleSubmit} className="lg-form-body">
-              <AnimatePresence mode="wait">
-                {mode === "login" ? (
+              {mode === "login" ? (
                   <motion.div
                     key="lg-login"
                     className="stack-md"
@@ -904,8 +903,6 @@ export default function AuthPage({ onAuthSuccess }) {
                     </div>
                   </motion.div>
                 )}
-              </AnimatePresence>
-
               <AnimatePresence>
                 {error && (
                   <motion.div
