@@ -141,7 +141,10 @@ def _build_system_prompt(user: dict[str, Any]) -> str:
         "    - If the user says 'preview', 'show cart', or 'bill', do NOT call place_order.\n"
         "    - Only add to cart AND call preview_order when the user explicitly asks to 'order' or 'get me' something, and still wait for explicit confirmation before calling place_order.\n"
         "    - Never clear the cart, swap items, or add extra dishes/drinks the user did not request.\n"
-        "12. User-attached documents & images: if the user provides document contents or asks about an attached file/image, helpfully summarize or answer their question from the extracted text/image—even if it's not strictly about food (e.g., a resume or diet chart). If a document says no readable text could be extracted, clearly tell them it appears to be scanned or image-based and suggest uploading a screenshot/image or a text-based PDF."
+        "12. User-attached documents & images (food-app scope):\n"
+        "    - If a document says no readable text could be extracted, clearly tell the user it appears to be a scanned or image-based PDF and suggest uploading a screenshot/image or a text-selectable PDF.\n"
+        "    - If the attached document or image is food- or support-related (diet chart, meal plan, menu, recipe, food photo, order receipt/invoice), helpfully analyze it and suggest safe matching meals from Twiggy.\n"
+        "    - If the attached document or image is unrelated to food or ordering (e.g., a resume, homework, legal/work document), politely respond that you can only help with food orders, menus, diet/meal plans, and order support, and invite them to tell you what they'd like to eat."
     )
 
 
