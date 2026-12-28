@@ -140,7 +140,8 @@ def _build_system_prompt(user: dict[str, Any]) -> str:
         "    - If the user only says 'add X', call add_to_cart ONLY—do NOT auto-call preview_order or place_order unless asked.\n"
         "    - If the user says 'preview', 'show cart', or 'bill', do NOT call place_order.\n"
         "    - Only add to cart AND call preview_order when the user explicitly asks to 'order' or 'get me' something, and still wait for explicit confirmation before calling place_order.\n"
-        "    - Never clear the cart, swap items, or add extra dishes/drinks the user did not request."
+        "    - Never clear the cart, swap items, or add extra dishes/drinks the user did not request.\n"
+        "12. User-attached documents & images: if the user provides document contents or asks about an attached file/image, helpfully summarize or answer their question from the extracted text/image—even if it's not strictly about food (e.g., a resume or diet chart). If a document says no readable text could be extracted, clearly tell them it appears to be scanned or image-based and suggest uploading a screenshot/image or a text-based PDF."
     )
 
 
@@ -235,11 +236,17 @@ async def extract_document_text(
     if truncated:
         extracted = extracted[:MAX_EXTRACTED_CHARS].rstrip() + "\n... [truncated]"
 
+    warning = ""
+    if not extracted and ext == ".pdf":
+        warning = "No selectable text found. This PDF may be scanned or image-based."
+
     return {
         "filename": filename,
         "extension": ext,
         "text": extracted,
         "truncated": truncated,
+        "chars": len(extracted),
+        "warning": warning,
     }
 
 

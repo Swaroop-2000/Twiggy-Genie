@@ -122,8 +122,14 @@ export function formatAttachmentsForPrompt(userText, attachments = []) {
   for (const a of attachments.filter((x) => x.type === "document")) {
     if (a.textContent) {
       docParts.push(`Document "${a.name}" contents:\n\`\`\`\n${a.textContent}\n\`\`\``);
+    } else if (a.error) {
+      docParts.push(
+        `[Attached document: "${a.name}" — extraction failed (${a.error}). Let the user know clearly.]`
+      );
     } else {
-      docParts.push(`Attached document: "${a.name}"`);
+      docParts.push(
+        `[Attached document: "${a.name}" — no readable text could be extracted; it may be a scanned or image-based PDF. Suggest uploading an image/screenshot or a text-selectable PDF.]`
+      );
     }
   }
 
