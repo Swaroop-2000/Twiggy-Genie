@@ -19,28 +19,57 @@ const FALLBACK_ORDER = [
 ];
 
 /**
- * Picks an appetizing local food photo from /public/images based on dish name/cuisine.
- * Falls back deterministically by dish ID/name hash so cards stay visually varied and stable.
+ * Returns a local photo ONLY when the dish genuinely matches that photo.
+ * Returns null for unmapped items (dosa, vada, desserts, chaat, etc.) so UI cards
+ * can show a clean category emblem instead of a misleading stock photo.
  */
-export function getDishPhoto(dishName = "", cuisine = "", dishId = "") {
+export function getMatchedDishPhoto(dishName = "", cuisine = "") {
   const hay = `${dishName} ${cuisine}`.toLowerCase();
 
-  if (/(biryani|pulao|rice|khichdi|fried rice)/.test(hay)) return IMAGE_POOL.biryani;
-  if (/(lassi|shake|drink|juice|chai|coffee|tea|soda|cooler|kulfi|dessert|halwa|gulab|sweet|payasam|ice cream|brownie|cake)/.test(hay)) {
-    return IMAGE_POOL.lassi;
-  }
-  if (/(naan|roti|paratha|kulcha|dosa|idli|uttapam|appam|upma|bread|puri|bhatura|roll|wrap|sandwich|pizza)/.test(hay)) {
-    return IMAGE_POOL.naan;
-  }
-  if (/(dal|sambar|rasam|chana|rajma|chole|lentil|soup|stew|healthy|salad|bowl)/.test(hay)) {
+  if (/(biryani|pulao|fried rice|jeera rice|veg rice)/.test(hay)) return IMAGE_POOL.biryani;
+  if (/(lassi|mango shake|milkshake|smoothie)/.test(hay)) return IMAGE_POOL.lassi;
+  if (/(naan|roti|paratha|kulcha|bhatura)/.test(hay)) return IMAGE_POOL.naan;
+  if (/(dal makhani|dal tadka|dal fry|\bdal\b|sambar|rasam|chana masala|rajma|chole|lentil)/.test(hay)) {
     return IMAGE_POOL.dal;
   }
-  if (/(tandoori|tikka|kebab|kabab|grill|roast|fry|65|chilli|manchurian|noodle|momos|wing|chettinad|seafood|fish|prawn)/.test(hay)) {
-    return IMAGE_POOL.tandoori;
-  }
-  if (/(butter|makhani|paneer|kadai|korma|masala|curry|gravy|palak|shahi|malai)/.test(hay)) {
+  if (/(tandoori|tikka|kebab|kabab|grilled)/.test(hay)) return IMAGE_POOL.tandoori;
+  if (/(butter paneer|paneer butter|butter chicken|\bmakhani\b|kadai paneer|korma|shahi paneer|palak paneer)/.test(hay)) {
     return IMAGE_POOL.makhani;
   }
+
+  return null;
+}
+
+export function getDishCategoryLabel(dishName = "", cuisine = "") {
+  const hay = `${dishName} ${cuisine}`.toLowerCase();
+  if (/(gulab|jamun|rasmalai|custard|halwa|kheer|kulfi|payasam|laddu|brownie|cake|ice cream|dessert|sweet)/.test(hay)) {
+    return { label: "Dessert", icon: "🍮", accent: "#f59e0b" };
+  }
+  if (/(dosa|idli|vada|uttapam|appam|upma|pongal)/.test(hay)) {
+    return { label: "South Indian", icon: "🥞", accent: "#f97316" };
+  }
+  if (/(pani puri|chaat|bhel|samosa|kachori|pav bhaji|vada pav|tikki|street food)/.test(hay)) {
+    return { label: "Chaat & Bites", icon: "🥙", accent: "#fb923c" };
+  }
+  if (/(chai|coffee|tea|juice|soda|cooler|drink|beverage|mojito|lemonade)/.test(hay)) {
+    return { label: "Beverage", icon: "🥤", accent: "#38bdf8" };
+  }
+  if (/(noodle|manchurian|momos|fried|chilli|chinese|asian|pasta|pizza|burger|roll|wrap|sandwich)/.test(hay)) {
+    return { label: "Quick Bite", icon: "🍜", accent: "#f43f5e" };
+  }
+  if (/(salad|bowl|soup|healthy)/.test(hay)) {
+    return { label: "Fresh Bowl", icon: "🥗", accent: "#22c55e" };
+  }
+  return { label: cuisine || "Chef Special", icon: "🍽️", accent: "#f5c16c" };
+}
+
+/**
+ * Picks an appetizing local food photo from /public/images based on dish name/cuisine.
+ * Falls back deterministically by dish ID/name hash for Explore/Hero grids.
+ */
+export function getDishPhoto(dishName = "", cuisine = "", dishId = "") {
+  const matched = getMatchedDishPhoto(dishName, cuisine);
+  if (matched) return matched;
 
   const seed = `${dishId}${dishName}`;
   let hash = 0;

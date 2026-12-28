@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { getDishPhoto } from "../utils/dishMedia";
+import { getDishCategoryLabel, getMatchedDishPhoto } from "../utils/dishMedia";
 import { IconClock, IconFlame, IconStar } from "./Icons";
 
 export default function ChatDishCards({ dishes, onSelectAdd, addingDishId }) {
@@ -9,7 +9,8 @@ export default function ChatDishCards({ dishes, onSelectAdd, addingDishId }) {
   return (
     <div className="chat-dish-grid" role="list" aria-label="Recommended dishes">
       {dishes.map((dish, idx) => {
-        const photo = dish.image || getDishPhoto(dish.name, dish.cuisine, dish.id);
+        const photo = dish.image || getMatchedDishPhoto(dish.name, dish.cuisine);
+        const catMeta = photo ? null : getDishCategoryLabel(dish.name, dish.cuisine);
         const isAdding = addingDishId === dish.id;
         const vegLabel =
           dish.veg_type === "veg"
@@ -28,7 +29,21 @@ export default function ChatDishCards({ dishes, onSelectAdd, addingDishId }) {
             transition={{ duration: 0.22, delay: Math.min(idx * 0.04, 0.24), ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="chat-dish-media">
-              <img src={photo} alt={dish.name} loading="lazy" />
+              {photo ? (
+                <img src={photo} alt={dish.name} loading="lazy" />
+              ) : (
+                <div
+                  className="chat-dish-emblem"
+                  style={{
+                    background: `radial-gradient(circle at 50% 35%, ${catMeta.accent}28 0%, rgba(16, 18, 26, 0.96) 72%)`,
+                  }}
+                >
+                  <span className="chat-dish-emblem-icon" aria-hidden="true">
+                    {catMeta.icon}
+                  </span>
+                  <span className="chat-dish-emblem-label">{catMeta.label}</span>
+                </div>
+              )}
               <div className="chat-dish-scrim" />
 
               {typeof dish.rating === "number" && (

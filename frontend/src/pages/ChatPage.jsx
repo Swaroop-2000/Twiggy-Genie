@@ -162,16 +162,68 @@ function extractDishesFromToolResult(toolName, result) {
   return extracted;
 }
 
-function mergeUniqueDishes(existing = [], incoming = [], maxCount = 6) {
-  const seen = new Set(existing.map((d) => d.id));
+function normalizeDishBaseName(name = "") {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/\s*\((?:regular|large|medium|small|mini|half|full|combo|special|single|double|family|jumbo)\)\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function mergeUniqueDishes(existing = [], incoming = [], maxCount = 30) {
+  const seenIds = new Set(existing.map((d) => d.id));
+  const seenBase = new Set(
+    existing.map((d) => `${(d.restaurant_name || "").toLowerCase()}::${normalizeDishBaseName(d.name)}`)
+  );
   const merged = [...existing];
   for (const d of incoming) {
-    if (!d?.id || seen.has(d.id)) continue;
-    seen.add(d.id);
+    if (!d?.id || seenIds.has(d.id)) continue;
+    const baseKey = `${(d.restaurant_name || "").toLowerCase()}::${normalizeDishBaseName(d.name)}`;
+    if (seenBase.has(baseKey)) continue;
+    seenIds.add(d.id);
+    seenBase.add(baseKey);
     merged.push(d);
     if (merged.length >= maxCount) break;
   }
   return merged;
+}
+
+function syncDishesToReply(pool = [], replyText = "", maxCount = 6) {
+  if (!Array.isArray(pool) || pool.length === 0) return [];
+  const text = String(replyText || "").toLowerCase();
+  if (!text) return pool.slice(0, maxCount);
+
+  const scored = [];
+  for (const d of pool) {
+    const fullName = String(d.name || "").toLowerCase().trim();
+    const baseName = normalizeDishBaseName(d.name);
+    const restName = String(d.restaurant_name || "").toLowerCase().trim();
+    let idx = fullName ? text.indexOf(fullName) : -1;
+    let exactBonus = idx >= 0 ? 0 : 1;
+    if (idx < 0 && baseName.length >= 3) {
+      idx = text.indexOf(baseName);
+    }
+    if (idx < 0) continue;
+    const restBonus = restName && text.includes(restName) ? 0 : 1;
+    scored.push({ dish: d, idx, exactBonus, restBonus });
+  }
+
+  if (scored.length === 0) {
+    return pool.slice(0, maxCount);
+  }
+
+  // Order by appearance in the reply so cards mirror the table/list 1:1
+  scored.sort((a, b) => a.idx - b.idx || a.exactBonus - b.exactBonus || a.restBonus - b.restBonus);
+  const seenBase = new Set();
+  const result = [];
+  for (const entry of scored) {
+    const baseKey = `${(entry.dish.restaurant_name || "").toLowerCase()}::${normalizeDishBaseName(entry.dish.name)}`;
+    if (seenBase.has(baseKey)) continue;
+    seenBase.add(baseKey);
+    result.push(entry.dish);
+    if (result.length >= maxCount) break;
+  }
+  return result;
 }
 
 const TOOL_LABELS = {
@@ -699,7 +751,14 @@ export default function ChatPage({
           setMessages((prev) => {
             const copy = [...prev];
             if (copy[idx]) {
-              copy[idx] = { ...copy[idx], streaming: false };
+              const cur = copy[idx];
+              const pool = cur._dishPool || cur.dishes || [];
+              copy[idx] = {
+                ...cur,
+                dishes: pool.length > 0 ? syncDishesToReply(pool, cur.content || "", 6) : cur.dishes,
+                _dishPool: undefined,
+                streaming: false,
+              };
             }
             return copy;
           });
@@ -731,7 +790,7 @@ export default function ChatPage({
                 : tc
             );
             if (foundDishes.length > 0) {
-              msg.dishes = mergeUniqueDishes(msg.dishes || [], foundDishes, 6);
+              msg._dishPool = mergeUniqueDishes(msg._dishPool || [], foundDishes, 40);
             }
             copy[assistantIndex] = msg;
             return copy;
@@ -764,7 +823,14 @@ export default function ChatPage({
             setMessages((prev) => {
               const copy = [...prev];
               if (copy[assistantIndex]) {
-                copy[assistantIndex] = { ...copy[assistantIndex], streaming: false };
+                const cur = copy[assistantIndex];
+                const pool = cur._dishPool || cur.dishes || [];
+                copy[assistantIndex] = {
+                  ...cur,
+                  dishes: pool.length > 0 ? syncDishesToReply(pool, cur.content || "", 6) : cur.dishes,
+                  _dishPool: undefined,
+                  streaming: false,
+                };
               }
               return copy;
             });

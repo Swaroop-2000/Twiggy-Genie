@@ -5720,6 +5720,27 @@ body {
 .chat-dish-card:hover .chat-dish-media img {
   transform: scale(1.04);
 }
+.chat-dish-emblem {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.chat-dish-emblem-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+.chat-dish-emblem-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
 .chat-dish-scrim {
   position: absolute;
   inset: 0;
