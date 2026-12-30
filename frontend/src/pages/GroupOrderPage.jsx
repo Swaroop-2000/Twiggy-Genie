@@ -64,8 +64,9 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
     return Boolean((localStorage.getItem(roomGuestKey) || "").trim());
   });
   const [busyDishId, setBusyDishId] = useState("");
-  const [memberNote, setMemberNote] = useState("");
-  const [savingNote, setSavingNote] = useState(false);
+  const [editingNoteDishId, setEditingNoteDishId] = useState("");
+  const [dishNoteDraft, setDishNoteDraft] = useState("");
+  const [savingNoteDishId, setSavingNoteDishId] = useState("");
   const [deletingItemId, setDeletingItemId] = useState("");
   const [, setTick] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -208,7 +209,7 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
             unit_price: Number(dish.price) || 0,
             quantity: safeQty,
             line_total: (Number(dish.price) || 0) * safeQty,
-            note: memberNote.trim() || null,
+            note: null,
           },
         ];
       }
@@ -218,11 +219,16 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
 
     setBusyDishId(dish.id);
     try {
+      const existingItem = (prevGroup?.items || []).find(
+        (it) =>
+          it.dish_id === dish.id &&
+          String(it.member_name || "").toLowerCase() === submittedMember.toLowerCase()
+      );
       const updated = await addGroupOrderItem(code, {
         member_name: submittedMember,
         dish_id: dish.id,
         quantity: safeQty,
-        note: memberNote.trim() || undefined,
+        note: existingItem?.note || undefined,
       });
       setGroup(updated);
     } catch (err) {
@@ -249,29 +255,52 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
     }
   };
 
-  const handleSaveMemberNote = async () => {
-    if (!isIdentityReady || !group?.items?.length) return;
-    const myItems = group.items.filter(
-      (it) => it.member_name?.toLowerCase() === activeMemberName.toLowerCase()
-    );
-    if (!myItems.length) {
-      onNotify?.({ type: "info", message: "Add at least one dish first to save your note." });
+  const handleOpenDishNote = (item) => {
+    if (editingNoteDishId === item.dish_id) {
+      setEditingNoteDishId("");
+      setDishNoteDraft("");
       return;
     }
-    setSavingNote(true);
+    setEditingNoteDishId(item.dish_id);
+    setDishNoteDraft(item.note || "");
+  };
+
+  const handleSaveDishNote = async (item) => {
+    if (!isIdentityReady || !item?.dish_id) return;
+    const cleanNote = dishNoteDraft.trim();
+    const prevGroup = group;
+    setSavingNoteDishId(item.dish_id);
+
+    // Optimistic update for this specific dish only
+    setGroup((curr) => {
+      if (!curr || !Array.isArray(curr.items)) return curr;
+      return {
+        ...curr,
+        items: curr.items.map((it) =>
+          it.id === item.id ? { ...it, note: cleanNote || null } : it
+        ),
+      };
+    });
+
     try {
       const updated = await addGroupOrderItem(code, {
         member_name: activeMemberName,
-        dish_id: myItems[0].dish_id,
-        quantity: myItems[0].quantity,
-        note: memberNote.trim(),
+        dish_id: item.dish_id,
+        quantity: item.quantity,
+        note: cleanNote,
       });
       setGroup(updated);
-      onNotify?.({ type: "success", message: "Your cooking note is saved!" });
+      setEditingNoteDishId("");
+      setDishNoteDraft("");
+      onNotify?.({
+        type: "success",
+        message: cleanNote ? `Saved note for ${item.dish_name}.` : `Cleared note for ${item.dish_name}.`,
+      });
     } catch (err) {
+      setGroup(prevGroup);
       onNotify?.({ type: "error", title: "Could not save note", message: err.message });
     } finally {
-      setSavingNote(false);
+      setSavingNoteDishId("");
     }
   };
 
@@ -748,47 +777,93 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
                       const isMine =
                         isIdentityReady &&
                         it.member_name?.toLowerCase() === activeMemberName.toLowerCase();
+                      const isEditingThisNote = isMine && editingNoteDishId === it.dish_id;
                       return (
-                        <div key={it.id} className="grp-item-row">
-                          <span className={`diet-dot ${it.veg_type}`} />
-                          <span className="grp-item-name">
-                            {it.quantity}× {it.dish_name}
-                            <small>
-                              {" "}
-                              · {it.member_name}
-                              {it.restaurant_name ? ` (${it.restaurant_name})` : ""}
-                            </small>
-                            {it.note && <em className="grp-item-note">“{it.note}”</em>}
-                          </span>
-                          <span className="grp-item-price">₹{it.line_total}</span>
+                        <div key={it.id} className="grp-item-card">
+                          <div className="grp-item-row">
+                            <span className={`diet-dot ${it.veg_type}`} />
+                            <span className="grp-item-name">
+                              {it.quantity}× {it.dish_name}
+                              <small>
+                                {" "}
+                                · {it.member_name}
+                                {it.restaurant_name ? ` (${it.restaurant_name})` : ""}
+                              </small>
+                              {it.note && !isEditingThisNote && (
+                                <em className="grp-item-note">“{it.note}”</em>
+                              )}
+                            </span>
+                            <span className="grp-item-price">₹{it.line_total}</span>
+                            {isMine && group.status === "OPEN" && (
+                              <div className="qty-stepper grp-rail-qty">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleQty({ id: it.dish_id }, it.quantity - 1)
+                                  }
+                                  aria-label={`Decrease quantity of ${it.dish_name}`}
+                                >
+                                  −
+                                </button>
+                                <motion.span
+                                  key={it.quantity}
+                                  initial={{ scale: 0.72, opacity: 0.45 }}
+                                  animate={{ scale: 1, opacity: 1 }}
+                                  transition={{ duration: 0.14 }}
+                                >
+                                  {it.quantity}
+                                </motion.span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleQty({ id: it.dish_id }, it.quantity + 1)
+                                  }
+                                  aria-label={`Increase quantity of ${it.dish_name}`}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            )}
+                          </div>
                           {isMine && group.status === "OPEN" && (
-                            <div className="qty-stepper grp-rail-qty">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleQty({ id: it.dish_id }, it.quantity - 1)
-                                }
-                                aria-label={`Decrease quantity of ${it.dish_name}`}
-                              >
-                                −
-                              </button>
-                              <motion.span
-                                key={it.quantity}
-                                initial={{ scale: 0.72, opacity: 0.45 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ duration: 0.14 }}
-                              >
-                                {it.quantity}
-                              </motion.span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleQty({ id: it.dish_id }, it.quantity + 1)
-                                }
-                                aria-label={`Increase quantity of ${it.dish_name}`}
-                              >
-                                +
-                              </button>
+                            <div className="grp-item-note-row">
+                              {isEditingThisNote ? (
+                                <div className="grp-friend-note-box grp-dish-note-box">
+                                  <input
+                                    type="text"
+                                    maxLength={160}
+                                    value={dishNoteDraft}
+                                    onChange={(e) => setDishNoteDraft(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        handleSaveDishNote(it);
+                                      } else if (e.key === "Escape") {
+                                        setEditingNoteDishId("");
+                                      }
+                                    }}
+                                    placeholder={`Note for ${it.dish_name}…`}
+                                    aria-label={`Cooking note for ${it.dish_name}`}
+                                    autoFocus
+                                  />
+                                  <button
+                                    type="button"
+                                    className="grp-note-save-btn"
+                                    disabled={savingNoteDishId === it.dish_id}
+                                    onClick={() => handleSaveDishNote(it)}
+                                  >
+                                    {savingNoteDishId === it.dish_id ? "…" : "Save"}
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="grp-note-toggle-btn"
+                                  onClick={() => handleOpenDishNote(it)}
+                                >
+                                  {it.note ? "Edit note" : "+ Add note"}
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
@@ -797,39 +872,16 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
                   </div>
                 )}
 
-                {isIdentityReady && group.status === "OPEN" && (() => {
-                  const hasMyItems = (group.items || []).some(
+                {isIdentityReady &&
+                  group.status === "OPEN" &&
+                  !(group.items || []).some(
                     (it) =>
                       it.member_name?.toLowerCase() === activeMemberName.toLowerCase()
-                  );
-                  if (!hasMyItems) {
-                    return (
-                      <div className="grp-empty-mini">
-                        Add a dish of your own to leave a cooking note.
-                      </div>
-                    );
-                  }
-                  return (
-                    <div className="grp-friend-note-box">
-                      <input
-                        type="text"
-                        maxLength={160}
-                        value={memberNote}
-                        onChange={(e) => setMemberNote(e.target.value)}
-                        placeholder={`Note for ${activeMemberName}'s items…`}
-                        aria-label="Your cooking note"
-                      />
-                      <button
-                        type="button"
-                        className="grp-note-save-btn"
-                        disabled={savingNote}
-                        onClick={handleSaveMemberNote}
-                      >
-                        {savingNote ? "…" : "Save"}
-                      </button>
+                  ) && (
+                    <div className="grp-empty-mini">
+                      Add a dish of your own to leave a cooking note per dish.
                     </div>
-                  );
-                })()}
+                  )}
 
                 <div className="bill-card">
                   <div className="bill-row">

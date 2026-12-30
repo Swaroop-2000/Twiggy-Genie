@@ -8625,6 +8625,33 @@ body {
   color: #fde68a;
   margin-top: 2px;
 }
+.grp-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.grp-item-note-row {
+  padding-left: 18px;
+}
+.grp-note-toggle-btn {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(245, 193, 108, 0.85);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.grp-note-toggle-btn:hover {
+  color: #fde68a;
+  text-decoration: underline;
+}
+.grp-dish-note-box {
+  margin-top: 2px;
+}
+
 .grp-friend-note-box {
   display: flex;
   gap: 6px;
