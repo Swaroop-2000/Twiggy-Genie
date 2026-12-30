@@ -642,6 +642,7 @@ export default function App() {
           <ExplorePage
             token={token}
             user={user}
+            cart={cart}
             onCartUpdate={setCart}
             onNotify={notify}
           />

@@ -1546,6 +1546,39 @@ body {
 .qty-stepper button {
   color: var(--lux-gold);
 }
+.dish-action-slot {
+  flex-shrink: 0;
+  min-width: 96px;
+  display: flex;
+  justify-content: flex-end;
+}
+.explore-qty-stepper {
+  min-width: 96px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  justify-content: space-between;
+  border-color: rgba(249, 93, 31, 0.55);
+  background: rgba(249, 93, 31, 0.14);
+  box-shadow: 0 4px 14px rgba(249, 93, 31, 0.18);
+}
+.explore-qty-stepper button {
+  color: #fed7aa;
+  font-size: 1.15rem;
+  font-weight: 700;
+  width: 26px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.explore-qty-stepper span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700;
+  color: #fff;
+}
 .cart-line-price {
   color: var(--lux-gold);
 }

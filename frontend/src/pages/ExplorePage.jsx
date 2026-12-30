@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { fetchRestaurantMenu, searchRestaurants, updateCartItem } from "../api";
 import GlassSelect from "../components/GlassSelect";
 import {
@@ -33,7 +33,7 @@ const PRICE_OPTIONS = [
   { value: "500", label: "Under ₹500" },
 ];
 
-export default function ExplorePage({ token, user, onCartUpdate, onNotify }) {
+export default function ExplorePage({ token, user, cart, onCartUpdate, onNotify }) {
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -105,19 +105,70 @@ export default function ExplorePage({ token, user, onCartUpdate, onNotify }) {
     }
   };
 
-  const handleAddDish = async (dish) => {
+  const getDishQty = (dishId) => {
+    const items = cart?.items;
+    if (!Array.isArray(items)) return 0;
+    const hit = items.find((it) => it.dish_id === dishId);
+    return hit ? Number(hit.quantity) || 0 : 0;
+  };
+
+  const applyOptimisticCart = (dish, nextQty) => {
+    const base = cart || { items: [], subtotal: 0, item_count: 0 };
+    const items = Array.isArray(base.items) ? base.items : [];
+    const exists = items.some((it) => it.dish_id === dish.id);
+    let nextItems;
+    if (nextQty <= 0) {
+      nextItems = items.filter((it) => it.dish_id !== dish.id);
+    } else if (exists) {
+      nextItems = items.map((it) =>
+        it.dish_id === dish.id
+          ? {
+              ...it,
+              quantity: nextQty,
+              line_total: (Number(it.unit_price ?? dish.price) || 0) * nextQty,
+            }
+          : it
+      );
+    } else {
+      nextItems = [
+        ...items,
+        {
+          dish_id: dish.id,
+          dish_name: dish.name,
+          restaurant_id: selectedRest?.id || dish.restaurant_id,
+          restaurant_name: selectedRest?.name || dish.restaurant_name,
+          unit_price: Number(dish.price) || 0,
+          quantity: nextQty,
+          line_total: (Number(dish.price) || 0) * nextQty,
+        },
+      ];
+    }
+    const subtotal = nextItems.reduce((s, it) => s + (Number(it.line_total) || 0), 0);
+    const item_count = nextItems.reduce((s, it) => s + (Number(it.quantity) || 0), 0);
+    onCartUpdate({ ...base, items: nextItems, subtotal, item_count });
+  };
+
+  const handleSetDishQty = async (dish, nextQty) => {
+    const safeQty = Math.max(0, nextQty);
+    const prevCart = cart;
+    const isFirstAdd = getDishQty(dish.id) === 0 && safeQty === 1;
     setAddingId(dish.id);
+    applyOptimisticCart(dish, safeQty);
     try {
-      const updatedCart = await updateCartItem(token, dish.id, 1);
-      onCartUpdate(updatedCart);
-      onNotify?.({
-        type: "success",
-        title: "Added to cart",
-        message: `${dish.name} (₹${dish.price})`,
+      const updatedCart = await updateCartItem(token, dish.id, safeQty, {
+        setExact: true,
       });
+      onCartUpdate(updatedCart);
+      if (isFirstAdd) {
+        onNotify?.({
+          type: "success",
+          title: "Added to cart",
+          message: `${dish.name} (₹${dish.price})`,
+        });
+      }
     } catch (err) {
+      if (prevCart) onCartUpdate(prevCart);
       if (err.code === "MIXED_RESTAURANT_CART") {
-        // Clear explanation without plain alert()
         onNotify?.({
           type: "error",
           title: "Single-restaurant cart",
@@ -218,14 +269,57 @@ export default function ExplorePage({ token, user, onCartUpdate, onNotify }) {
                     )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="btn secondary add-btn"
-                  disabled={addingId === dish.id}
-                  onClick={() => handleAddDish(dish)}
-                >
-                  {addingId === dish.id ? "Adding..." : "+ Add"}
-                </button>
+                <div className="dish-action-slot">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {getDishQty(dish.id) > 0 ? (
+                      <motion.div
+                        key={`qty-${dish.id}`}
+                        className="qty-stepper explore-qty-stepper"
+                        initial={{ opacity: 0, scale: 0.86 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.86 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSetDishQty(dish, getDishQty(dish.id) - 1)}
+                          aria-label={`Decrease quantity of ${dish.name}`}
+                        >
+                          −
+                        </button>
+                        <motion.span
+                          key={getDishQty(dish.id)}
+                          initial={{ scale: 0.72, opacity: 0.4 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.14 }}
+                        >
+                          {getDishQty(dish.id)}
+                        </motion.span>
+                        <button
+                          type="button"
+                          onClick={() => handleSetDishQty(dish, getDishQty(dish.id) + 1)}
+                          aria-label={`Increase quantity of ${dish.name}`}
+                        >
+                          +
+                        </button>
+                      </motion.div>
+                    ) : (
+                      <motion.button
+                        key={`add-${dish.id}`}
+                        type="button"
+                        className="btn secondary add-btn"
+                        disabled={addingId === dish.id}
+                        onClick={() => handleSetDishQty(dish, 1)}
+                        initial={{ opacity: 0, scale: 0.88 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.88 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        + Add
+                      </motion.button>
+                    )}
+                  </AnimatePresence>
+                </div>
               </motion.div>
             ))}
           </div>
