@@ -11,6 +11,8 @@ import hashlib
 import json
 import math
 import secrets
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -28,6 +30,40 @@ from app.guardrails import (
 
 ORDER_STAGES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
 CANCELLABLE_STAGES = {"PLACED", "ACCEPTED"}
+
+# Short in-memory TTL cache for rarely-changing raw restaurant/dish rows per city.
+# All per-user guardrails (diet, allergens, budget, ETA) STILL run fresh on every call.
+_CATALOGUE_TTL_SECONDS = 300.0
+_catalogue_lock = threading.Lock()
+_city_catalogue_cache: dict[str, tuple[float, list[dict[str, Any]], list[dict[str, Any]]]] = {}
+
+
+def _get_city_catalogue(target_city: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    key = target_city.strip().lower()
+    now = time.monotonic()
+    with _catalogue_lock:
+        entry = _city_catalogue_cache.get(key)
+        if entry and now < entry[0]:
+            return entry[1], entry[2]
+
+    with get_db() as db:
+        rest_rows = db.fetchall(
+            "SELECT * FROM restaurants WHERE LOWER(city) = LOWER(?)",
+            (target_city,),
+        )
+        if not rest_rows:
+            dish_rows: list[dict[str, Any]] = []
+        else:
+            rest_ids = [r["id"] for r in rest_rows]
+            placeholders = ",".join("?" for _ in rest_ids)
+            dish_rows = db.fetchall(
+                f"SELECT * FROM dishes WHERE restaurant_id IN ({placeholders})",
+                rest_ids,
+            )
+
+    with _catalogue_lock:
+        _city_catalogue_cache[key] = (now + _CATALOGUE_TTL_SECONDS, rest_rows, dish_rows)
+    return rest_rows, dish_rows
 
 
 def _now_utc() -> datetime:
@@ -87,26 +123,17 @@ def search_restaurants(
         if strictness.get(req, 0) > strictness.get(effective_diet, 0):
             effective_diet = req
 
-    with get_db() as db:
-        rest_rows = db.fetchall(
-            "SELECT * FROM restaurants WHERE LOWER(city) = LOWER(?)",
-            (target_city,),
-        )
-        if not rest_rows:
-            return {
-                "city": target_city,
-                "applied_diet": effective_diet,
-                "excluded_allergens": user["allergens"],
-                "count": 0,
-                "restaurants": [],
-            }
+    rest_rows, dish_rows = _get_city_catalogue(target_city)
+    if not rest_rows:
+        return {
+            "city": target_city,
+            "applied_diet": effective_diet,
+            "excluded_allergens": user["allergens"],
+            "count": 0,
+            "restaurants": [],
+        }
 
-        rest_ids = [r["id"] for r in rest_rows]
-        placeholders = ",".join("?" for _ in rest_ids)
-        dish_rows = db.fetchall(
-            f"SELECT * FROM dishes WHERE restaurant_id IN ({placeholders})",
-            rest_ids,
-        )
+    rest_ids = [r["id"] for r in rest_rows]
 
     dishes_by_rest: dict[str, list[dict[str, Any]]] = {rid: [] for rid in rest_ids}
     for d in dish_rows:
@@ -782,12 +809,79 @@ def track_order(user: dict[str, Any], order_id: str) -> dict[str, Any]:
 
 
 def list_orders(user: dict[str, Any], limit: int = 20) -> list[dict[str, Any]]:
+    """Fetch user's orders + items in 2 batched queries (no N+1 loop)."""
     with get_db() as db:
-        rows = db.fetchall(
-            "SELECT id FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT ?",
+        order_rows = db.fetchall(
+            "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT ?",
             (user["id"], limit),
         )
-    return [track_order(user, r["id"]) for r in rows]
+        if not order_rows:
+            return []
+
+        order_ids = [r["id"] for r in order_rows]
+        placeholders = ",".join("?" for _ in order_ids)
+        item_rows = db.fetchall(
+            f"""
+            SELECT order_id, dish_id, dish_name, unit_price, quantity, line_total
+            FROM order_items
+            WHERE order_id IN ({placeholders})
+            """,
+            order_ids,
+        )
+
+        items_by_order: dict[str, list[dict[str, Any]]] = {oid: [] for oid in order_ids}
+        for it in item_rows:
+            items_by_order[it["order_id"]].append(
+                {
+                    "dish_id": it["dish_id"],
+                    "dish_name": it["dish_name"],
+                    "unit_price": it["unit_price"],
+                    "quantity": it["quantity"],
+                    "line_total": it["line_total"],
+                }
+            )
+
+        now_iso = _now_utc().isoformat()
+        results: list[dict[str, Any]] = []
+        for row in order_rows:
+            new_status, remaining_eta = _compute_simulated_status(row)
+            if new_status != row["status"]:
+                db.execute(
+                    "UPDATE orders SET status = ?, updated_at = ? WHERE id = ?",
+                    (new_status, now_iso, row["id"]),
+                )
+                row["status"] = new_status
+                row["updated_at"] = now_iso
+
+            status_idx = ORDER_STAGES.index(row["status"]) if row["status"] in ORDER_STAGES else -1
+            timeline = [
+                {"stage": st, "completed": status_idx >= i, "current": row["status"] == st}
+                for i, st in enumerate(ORDER_STAGES)
+            ]
+            results.append(
+                {
+                    "order_id": row["id"],
+                    "status": row["status"],
+                    "cancellable": row["status"] in CANCELLABLE_STAGES,
+                    "restaurant_id": row["restaurant_id"],
+                    "restaurant_name": row["restaurant_name"],
+                    "delivery_address": row["delivery_address"],
+                    "city": row["city"],
+                    "items": items_by_order.get(row["id"], []),
+                    "subtotal": int(row["subtotal"]),
+                    "delivery_fee": int(row["delivery_fee"]),
+                    "tax": int(row["tax"]),
+                    "total_amount": int(row["total_amount"]),
+                    "estimated_eta_minutes": int(row["eta_minutes"]),
+                    "remaining_eta_minutes": remaining_eta,
+                    "created_at": row["created_at"],
+                    "updated_at": row["updated_at"],
+                    "cancelled_at": row["cancelled_at"],
+                    "instructions": row.get("instructions") or None,
+                    "timeline": timeline,
+                }
+            )
+    return results
 
 
 def cancel_order(user: dict[str, Any], order_id: str) -> dict[str, Any]:

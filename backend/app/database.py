@@ -212,9 +212,11 @@ SCHEMA_STATEMENTS = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS idx_restaurants_city ON restaurants(city)",
+    "CREATE INDEX IF NOT EXISTS idx_restaurants_city_lower ON restaurants(LOWER(city))",
     "CREATE INDEX IF NOT EXISTS idx_dishes_restaurant ON dishes(restaurant_id)",
     "CREATE INDEX IF NOT EXISTS idx_cart_user ON cart_items(user_id)",
     "CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id)",
     """
     CREATE TABLE IF NOT EXISTS chat_sessions (
         id TEXT PRIMARY KEY,

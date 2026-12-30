@@ -126,17 +126,23 @@ export default function PinnedHero({
         img.onerror = () => resolve();
       });
 
-    // Step 1: eager frame_001 across all 6 dishes immediately
-    list.forEach((d) => {
-      if (d.sequence) loadFrame(d, 0);
-    });
-
-    // Step 2: load dish 0 (Biriyani) fast in parallel batches of 28, then stream dishes 1..5 in batches of 20
+    // Step 1: prioritize dish 0 (Biriyani) frame_001 FIRST so hero paints instantaneously,
+    // then fetch frame_001 for dishes 1..5, then stream remaining sequence frames gently.
     (async () => {
+      if (list[0]?.sequence) {
+        await loadFrame(list[0], 0);
+      }
+      if (cancelled) return;
+
+      await Promise.all(
+        list.slice(1).map((d) => (d.sequence ? loadFrame(d, 0) : Promise.resolve()))
+      );
+      if (cancelled) return;
+
       for (let dIdx = 0; dIdx < list.length; dIdx++) {
         const d = list[dIdx];
         if (cancelled || !d.sequence) continue;
-        const batchSize = dIdx === 0 ? 28 : 20;
+        const batchSize = 12;
         for (let i = 1; i < d.sequence.count; i += batchSize) {
           if (cancelled) return;
           const batch = [];

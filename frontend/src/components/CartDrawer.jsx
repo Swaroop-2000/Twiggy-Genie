@@ -76,12 +76,40 @@ export default function CartDrawer({
 
   const handleQty = async (dishId, nextQty) => {
     setError("");
+    const safeQty = Math.max(0, nextQty);
+    const prevCart = cart;
+
+    // Optimistic UI: update screen instantly before server responds, roll back on failure
+    if (prevCart && Array.isArray(prevCart.items)) {
+      const nextItems =
+        safeQty === 0
+          ? prevCart.items.filter((it) => it.dish_id !== dishId)
+          : prevCart.items.map((it) =>
+              it.dish_id === dishId
+                ? {
+                    ...it,
+                    quantity: safeQty,
+                    line_total: (Number(it.unit_price) || 0) * safeQty,
+                  }
+                : it
+            );
+      const nextSubtotal = nextItems.reduce((sum, it) => sum + (Number(it.line_total) || 0), 0);
+      const nextCount = nextItems.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
+      onCartUpdate({
+        ...prevCart,
+        items: nextItems,
+        subtotal: nextSubtotal,
+        item_count: nextCount,
+      });
+    }
+
     try {
-      const updated = await updateCartItem(token, dishId, Math.max(0, nextQty), {
+      const updated = await updateCartItem(token, dishId, safeQty, {
         setExact: true,
       });
       onCartUpdate(updated);
     } catch (err) {
+      if (prevCart) onCartUpdate(prevCart);
       setError(err.message);
       onNotify?.({ type: "error", title: "Cart update blocked", message: err.message });
     }
