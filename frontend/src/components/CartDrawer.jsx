@@ -28,6 +28,13 @@ import {
 import { CartSkeleton } from "./Skeleton";
 import OrderPreviewModal from "./OrderPreviewModal";
 
+function parseLockedNotePrefix(raw = "") {
+  const str = String(raw || "");
+  const m = str.match(/^([A-Za-z][A-Za-z0-9 ._'-]{0,28}):\s*(.*)$/);
+  if (!m) return { lockedName: "", body: str };
+  return { lockedName: m[1].trim(), body: m[2] };
+}
+
 export default function CartDrawer({
   token,
   cart,
@@ -385,19 +392,40 @@ export default function CartDrawer({
                     </div>
                     );
                   })}
-                  {cart.is_multi_restaurant && (
-                    <input
-                      type="text"
-                      className="cart-rest-note-input"
-                      maxLength={MAX_INSTRUCTIONS_LEN}
-                      value={restNotes[group.id] || ""}
-                      onChange={(e) =>
-                        setRestNotes((prev) => ({ ...prev, [group.id]: e.target.value }))
-                      }
-                      placeholder={`Note for ${group.name} (optional)…`}
-                      aria-label={`Cooking note for ${group.name}`}
-                    />
-                  )}
+                  {cart.is_multi_restaurant && (() => {
+                    const { lockedName, body } = parseLockedNotePrefix(restNotes[group.id] || "");
+                    return (
+                      <div className={`cart-rest-note-wrap ${lockedName ? "has-lock" : ""}`}>
+                        {lockedName && (
+                          <span className="cart-note-name-lock" title="Locked member name">
+                            {lockedName}
+                          </span>
+                        )}
+                        <input
+                          type="text"
+                          className="cart-rest-note-input"
+                          maxLength={MAX_INSTRUCTIONS_LEN}
+                          value={lockedName ? body : restNotes[group.id] || ""}
+                          onChange={(e) => {
+                            const nextVal = lockedName
+                              ? `${lockedName}: ${e.target.value}`
+                              : e.target.value;
+                            setRestNotes((prev) => ({ ...prev, [group.id]: nextVal }));
+                          }}
+                          placeholder={
+                            lockedName
+                              ? `Note for ${lockedName}…`
+                              : `Note for ${group.name} (optional)…`
+                          }
+                          aria-label={
+                            lockedName
+                              ? `Cooking note for ${lockedName} at ${group.name}`
+                              : `Cooking note for ${group.name}`
+                          }
+                        />
+                      </div>
+                    );
+                  })()}
                 </div>
               ))}
             </div>
