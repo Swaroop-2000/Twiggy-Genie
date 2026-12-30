@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { addGroupOrderItem, deleteGroupOrderItem, fetchGroupOrder } from "../api";
 import GenieLogo from "../components/GenieLogo";
 
@@ -170,16 +170,63 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
     }
     const submittedMember = String(activeMemberName).trim();
     if (!submittedMember) return;
+    const safeQty = Math.max(0, nextQty);
+    const prevGroup = group;
+
+    // Optimistic UI: update screen immediately and roll back if server fails
+    setGroup((curr) => {
+      if (!curr || !Array.isArray(curr.items)) return curr;
+      const memberLower = submittedMember.toLowerCase();
+      const exists = curr.items.some(
+        (it) => it.dish_id === dish.id && String(it.member_name || "").toLowerCase() === memberLower
+      );
+      let nextItems;
+      if (safeQty <= 0) {
+        nextItems = curr.items.filter(
+          (it) => !(it.dish_id === dish.id && String(it.member_name || "").toLowerCase() === memberLower)
+        );
+      } else if (exists) {
+        nextItems = curr.items.map((it) =>
+          it.dish_id === dish.id && String(it.member_name || "").toLowerCase() === memberLower
+            ? {
+                ...it,
+                quantity: safeQty,
+                line_total: (Number(it.unit_price ?? dish.price) || 0) * safeQty,
+              }
+            : it
+        );
+      } else {
+        nextItems = [
+          ...curr.items,
+          {
+            id: `temp-${dish.id}-${Date.now()}`,
+            dish_id: dish.id,
+            dish_name: dish.name,
+            restaurant_id: dish.restaurant_id,
+            restaurant_name: dish.restaurant_name,
+            member_name: submittedMember,
+            unit_price: Number(dish.price) || 0,
+            quantity: safeQty,
+            line_total: (Number(dish.price) || 0) * safeQty,
+            note: memberNote.trim() || null,
+          },
+        ];
+      }
+      const nextSubtotal = nextItems.reduce((s, it) => s + (Number(it.line_total) || 0), 0);
+      return { ...curr, items: nextItems, subtotal: nextSubtotal };
+    });
+
     setBusyDishId(dish.id);
     try {
       const updated = await addGroupOrderItem(code, {
         member_name: submittedMember,
         dish_id: dish.id,
-        quantity: Math.max(0, nextQty),
+        quantity: safeQty,
         note: memberNote.trim() || undefined,
       });
       setGroup(updated);
     } catch (err) {
+      setGroup(prevGroup);
       onNotify?.({ type: "error", title: "Could not update item", message: err.message });
     } finally {
       setBusyDishId("");
@@ -468,35 +515,58 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
 
                             {group.status !== "OPEN" ? (
                               <span className="grp-locked-tag">Locked</span>
-                            ) : myQty > 0 ? (
-                              <div className="qty-stepper">
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => handleQty(dish, myQty - 1)}
-                                  aria-label={`Decrease ${dish.name}`}
-                                >
-                                  −
-                                </button>
-                                <span>{myQty}</span>
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => handleQty(dish, myQty + 1)}
-                                  aria-label={`Increase ${dish.name}`}
-                                >
-                                  +
-                                </button>
-                              </div>
                             ) : (
-                              <button
-                                type="button"
-                                className="btn secondary add-btn"
-                                disabled={isBusy || !isIdentityReady}
-                                onClick={() => handleQty(dish, 1)}
-                              >
-                                {isBusy ? "Adding..." : "+ Add"}
-                              </button>
+                              <div className="dish-action-slot">
+                                <AnimatePresence mode="wait" initial={false}>
+                                  {myQty > 0 ? (
+                                    <motion.div
+                                      key={`grp-qty-${dish.id}`}
+                                      className="qty-stepper explore-qty-stepper"
+                                      initial={{ opacity: 0, scale: 0.86 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      exit={{ opacity: 0, scale: 0.86 }}
+                                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => handleQty(dish, myQty - 1)}
+                                        aria-label={`Decrease ${dish.name}`}
+                                      >
+                                        −
+                                      </button>
+                                      <motion.span
+                                        key={myQty}
+                                        initial={{ scale: 0.72, opacity: 0.45 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        transition={{ duration: 0.14 }}
+                                      >
+                                        {myQty}
+                                      </motion.span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleQty(dish, myQty + 1)}
+                                        aria-label={`Increase ${dish.name}`}
+                                      >
+                                        +
+                                      </button>
+                                    </motion.div>
+                                  ) : (
+                                    <motion.button
+                                      key={`grp-add-${dish.id}`}
+                                      type="button"
+                                      className="btn secondary add-btn"
+                                      disabled={isBusy || !isIdentityReady}
+                                      onClick={() => handleQty(dish, 1)}
+                                      initial={{ opacity: 0, scale: 0.88 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      exit={{ opacity: 0, scale: 0.88 }}
+                                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                      + Add
+                                    </motion.button>
+                                  )}
+                                </AnimatePresence>
+                              </div>
                             )}
                           </motion.div>
                         );
@@ -695,7 +765,6 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
                             <div className="qty-stepper grp-rail-qty">
                               <button
                                 type="button"
-                                disabled={busyDishId === it.dish_id}
                                 onClick={() =>
                                   handleQty({ id: it.dish_id }, it.quantity - 1)
                                 }
@@ -703,10 +772,16 @@ export default function GroupOrderPage({ code, user, onExit, onNotify }) {
                               >
                                 −
                               </button>
-                              <span>{it.quantity}</span>
+                              <motion.span
+                                key={it.quantity}
+                                initial={{ scale: 0.72, opacity: 0.45 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                transition={{ duration: 0.14 }}
+                              >
+                                {it.quantity}
+                              </motion.span>
                               <button
                                 type="button"
-                                disabled={busyDishId === it.dish_id}
                                 onClick={() =>
                                   handleQty({ id: it.dish_id }, it.quantity + 1)
                                 }

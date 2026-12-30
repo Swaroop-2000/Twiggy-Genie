@@ -1539,12 +1539,46 @@ body {
   color: var(--lux-text-3);
 }
 .qty-stepper {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--lux-border-strong);
+  min-width: 92px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1px solid rgba(249, 93, 31, 0.55);
+  background: rgba(249, 93, 31, 0.14);
+  box-shadow: 0 4px 14px rgba(249, 93, 31, 0.18);
   color: #fff;
 }
 .qty-stepper button {
-  color: var(--lux-gold);
+  color: #fed7aa;
+  font-size: 1.12rem;
+  font-weight: 700;
+  width: 24px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.qty-stepper button:active {
+  transform: scale(0.84);
+  opacity: 0.78;
+}
+.qty-stepper span {
+  min-width: 18px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fff;
+  display: inline-block;
 }
 .dish-action-slot {
   flex-shrink: 0;
@@ -1556,28 +1590,6 @@ body {
   min-width: 96px;
   height: 36px;
   padding: 0 8px;
-  border-radius: 999px;
-  justify-content: space-between;
-  border-color: rgba(249, 93, 31, 0.55);
-  background: rgba(249, 93, 31, 0.14);
-  box-shadow: 0 4px 14px rgba(249, 93, 31, 0.18);
-}
-.explore-qty-stepper button {
-  color: #fed7aa;
-  font-size: 1.15rem;
-  font-weight: 700;
-  width: 26px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.explore-qty-stepper span {
-  min-width: 18px;
-  text-align: center;
-  font-weight: 700;
-  color: #fff;
 }
 .cart-line-price {
   color: var(--lux-gold);

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { clearCart, placeOrder, previewOrder, updateCartItem } from "../api";
 import {
   IconAlert,
@@ -363,7 +364,14 @@ export default function CartDrawer({
                         >
                           −
                         </button>
-                        <span>{item.quantity}</span>
+                        <motion.span
+                          key={item.quantity}
+                          initial={{ scale: 0.72, opacity: 0.45 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.14 }}
+                        >
+                          {item.quantity}
+                        </motion.span>
                         <button
                           type="button"
                           onClick={() => handleQty(item.dish_id, item.quantity + 1)}

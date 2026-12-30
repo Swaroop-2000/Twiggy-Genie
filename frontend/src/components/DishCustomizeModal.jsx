@@ -235,7 +235,14 @@ export default function DishCustomizeModal({ dish, busy, onClose, onConfirm }) {
                 >
                   −
                 </button>
-                <span>{qty}</span>
+                <motion.span
+                  key={qty}
+                  initial={{ scale: 0.72, opacity: 0.45 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.14 }}
+                >
+                  {qty}
+                </motion.span>
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.min(10, q + 1))}
