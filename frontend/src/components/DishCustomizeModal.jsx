@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getDishPhoto } from "../utils/dishMedia";
+import { getDishCategoryLabel, getMatchedDishPhoto } from "../utils/dishMedia";
 import { IconCheck, IconClock, IconClose, IconFlame, IconStar } from "./Icons";
 
 const SIZE_OPTIONS = [
@@ -66,7 +66,8 @@ export default function DishCustomizeModal({ dish, busy, onClose, onConfirm }) {
   const basePrice = dish ? Number(dish.price || 0) : 0;
   const customUnitTotal = basePrice + sizeObj.delta + addonsTotal;
   const customGrandTotal = customUnitTotal * qty;
-  const photo = dish ? dish.image || getDishPhoto(dish.name, dish.cuisine, dish.id) : "";
+  const photo = dish ? dish.image || getMatchedDishPhoto(dish.name, dish.cuisine) : "";
+  const catMeta = dish && !photo ? getDishCategoryLabel(dish.name, dish.cuisine) : null;
 
   const handleConfirm = () => {
     if (!dish) return;
@@ -104,7 +105,21 @@ export default function DishCustomizeModal({ dish, busy, onClose, onConfirm }) {
           >
             {/* Header Photo Banner */}
             <div className="cust-hero">
-              <img src={photo} alt={dish.name} />
+              {photo ? (
+                <img src={photo} alt={dish.name} />
+              ) : (
+                <div
+                  className="chat-dish-emblem"
+                  style={{
+                    background: `radial-gradient(circle at 50% 35%, ${catMeta.accent}2c 0%, rgba(16, 18, 26, 0.98) 72%)`,
+                  }}
+                >
+                  <span className="chat-dish-emblem-icon" style={{ fontSize: "2.6rem" }} aria-hidden="true">
+                    {catMeta.icon}
+                  </span>
+                  <span className="chat-dish-emblem-label">{catMeta.label}</span>
+                </div>
+              )}
               <div className="cust-hero-scrim" />
               <button
                 type="button"

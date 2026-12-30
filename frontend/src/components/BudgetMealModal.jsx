@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { buildSmartMeal, updateCartItem } from "../api";
 import { MEAL_STYLES } from "../utils/budgetOptimizer";
-import { getDishPhoto } from "../utils/dishMedia";
+import { getDishCategoryLabel, getMatchedDishPhoto } from "../utils/dishMedia";
 import { IconClose, IconFlame, IconShield, IconSparkles, IconStar } from "./Icons";
 
 const BUDGET_PRESETS = [250, 350, 500, 750, 1000];
@@ -367,13 +367,32 @@ export default function BudgetMealModal({
               </div>
             ) : (
               <div className="bmo-combo-list">
-                {combo.items.map((d) => (
+                {combo.items.map((d) => {
+                  const matchedPhoto = d.image || getMatchedDishPhoto(d.name, d.cuisine);
+                  const catMeta = matchedPhoto ? null : getDishCategoryLabel(d.name, d.cuisine);
+                  return (
                   <div key={d.id} className="bmo-dish-row">
-                    <img
-                      src={getDishPhoto(d.name, d.cuisine, d.id)}
-                      alt={d.name}
-                      className="bmo-dish-thumb"
-                    />
+                    {matchedPhoto ? (
+                      <img
+                        src={matchedPhoto}
+                        alt={d.name}
+                        className="bmo-dish-thumb"
+                      />
+                    ) : (
+                      <div
+                        className="bmo-dish-thumb chat-dish-emblem"
+                        style={{
+                          background: `radial-gradient(circle at 50% 35%, ${catMeta.accent}28 0%, rgba(16, 18, 26, 0.96) 72%)`,
+                          border: "1px solid rgba(255, 255, 255, 0.1)",
+                        }}
+                        aria-label={catMeta.label}
+                        title={catMeta.label}
+                      >
+                        <span className="chat-dish-emblem-icon" style={{ fontSize: "1.45rem" }} aria-hidden="true">
+                          {catMeta.icon}
+                        </span>
+                      </div>
+                    )}
                     <div className="bmo-dish-info">
                       <div className="bmo-dish-title">
                         <span className={`diet-dot ${d.veg_type || "veg"}`} />
@@ -399,7 +418,8 @@ export default function BudgetMealModal({
                     </div>
                     <span className="bmo-dish-price">₹{d.price}</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
