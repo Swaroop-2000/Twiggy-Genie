@@ -137,7 +137,7 @@ function OrderCard({ token, order, orderKind = "single", onUpdated, onRemoved, o
               {order.status.replaceAll("_", " ")}
             </span>
             <span className={`order-kind-pill ${orderKind}`}>
-              {orderKind === "multi" ? "Multi-Kitchen" : "Single"}
+              {orderKind === "group" ? "Group" : orderKind === "multi" ? "Multi-Kitchen" : "Single"}
             </span>
           </div>
           <div className="order-meta">
@@ -283,18 +283,19 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
     if (key) acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {});
-  const isMultiOrder = (o) => {
-    if (getOrderGroupSplit(o.order_id)) return true;
+  const isGroupOrder = (o) => Boolean(getOrderGroupSplit(o.order_id));
+  const isMultiKitchenSolo = (o) => {
+    if (isGroupOrder(o)) return false;
     const key = String(o.created_at || "").slice(0, 19);
     return key && createdAtCounts[key] > 1;
   };
-  const multiOrders = orders.filter(isMultiOrder);
-  const singleOrders = orders.filter((o) => !isMultiOrder(o));
+  const groupOrders = orders.filter(isGroupOrder);
+  const singleOrders = orders.filter((o) => !isGroupOrder(o));
   const tabFiltered =
     orderTab === "single"
       ? singleOrders
-      : orderTab === "multi"
-        ? multiOrders
+      : orderTab === "group"
+        ? groupOrders
         : orders;
 
   const visibleOrders = tabFiltered.filter((o) => {
@@ -330,7 +331,7 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
               {[
                 { id: "all", label: "All", count: orders.length },
                 { id: "single", label: "Single Orders", count: singleOrders.length },
-                { id: "multi", label: "Multi / Group", count: multiOrders.length },
+                { id: "group", label: "Group Orders", count: groupOrders.length },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -412,7 +413,13 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
                     key={order.order_id}
                     token={token}
                     order={order}
-                    orderKind={isMultiOrder(order) ? "multi" : "single"}
+                    orderKind={
+                      isGroupOrder(order)
+                        ? "group"
+                        : isMultiKitchenSolo(order)
+                          ? "multi"
+                          : "single"
+                    }
                     onUpdated={handleUpdated}
                     onRemoved={handleRemoved}
                     onCartUpdate={onCartUpdate}
