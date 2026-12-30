@@ -465,40 +465,39 @@ def add_to_cart(
         if rest_row is None:
             raise GuardrailViolation(code="RESTAURANT_NOT_FOUND", message="Restaurant for dish not found.")
 
-        # Handle removal cleanly (quantity == 0)
+        # Handle removal cleanly (quantity == 0) — fall through so DELETE commits before view_cart()
         if quantity == 0:
             db.execute("DELETE FROM cart_items WHERE user_id = ? AND dish_id = ?", (user["id"], dish_id))
-            return view_cart(user)
-
-        dish_data = dict(dish_row)
-        dish_data["allergens"] = parse_json_list(dish_row.get("allergens_json"))
-
-        # M5 Guardrail: closed restaurant + allergen + diet check in code!
-        validate_dish_for_user(user["diet"], user["allergens"], dish_data, rest_row)
-
-        # Allow multi-restaurant carts; still clear existing items if replace_cart=True is requested
-        if replace_cart:
-            db.execute("DELETE FROM cart_items WHERE user_id = ?", (user["id"],))
-
-        existing_line = db.fetchone(
-            "SELECT * FROM cart_items WHERE user_id = ? AND dish_id = ?",
-            (user["id"], dish_id),
-        )
-        now_iso = _now_utc().isoformat()
-        if existing_line:
-            new_qty = quantity if set_exact_quantity else int(existing_line["quantity"]) + quantity
-            db.execute(
-                "UPDATE cart_items SET quantity = ?, updated_at = ? WHERE id = ?",
-                (new_qty, now_iso, existing_line["id"]),
-            )
         else:
-            db.execute(
-                """
-                INSERT INTO cart_items (id, user_id, restaurant_id, dish_id, quantity, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (f"CI_{secrets.token_hex(8)}", user["id"], rest_row["id"], dish_id, quantity, now_iso),
+            dish_data = dict(dish_row)
+            dish_data["allergens"] = parse_json_list(dish_row.get("allergens_json"))
+
+            # M5 Guardrail: closed restaurant + allergen + diet check in code!
+            validate_dish_for_user(user["diet"], user["allergens"], dish_data, rest_row)
+
+            # Allow multi-restaurant carts; still clear existing items if replace_cart=True is requested
+            if replace_cart:
+                db.execute("DELETE FROM cart_items WHERE user_id = ?", (user["id"],))
+
+            existing_line = db.fetchone(
+                "SELECT * FROM cart_items WHERE user_id = ? AND dish_id = ?",
+                (user["id"], dish_id),
             )
+            now_iso = _now_utc().isoformat()
+            if existing_line:
+                new_qty = quantity if set_exact_quantity else int(existing_line["quantity"]) + quantity
+                db.execute(
+                    "UPDATE cart_items SET quantity = ?, updated_at = ? WHERE id = ?",
+                    (new_qty, now_iso, existing_line["id"]),
+                )
+            else:
+                db.execute(
+                    """
+                    INSERT INTO cart_items (id, user_id, restaurant_id, dish_id, quantity, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (f"CI_{secrets.token_hex(8)}", user["id"], rest_row["id"], dish_id, quantity, now_iso),
+                )
 
     return view_cart(user)
 

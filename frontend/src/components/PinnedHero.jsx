@@ -72,6 +72,8 @@ export default function PinnedHero({
   const targetFrameRef = useRef({});
   const rafRef = useRef(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const activeIdxRef = useRef(0);
+  activeIdxRef.current = activeIdx;
 
   const count = dishes.length;
   const seqSignature = dishes.map((d) => `${d.key}:${d.sequence?.count || 0}`).join("|");
@@ -139,18 +141,32 @@ export default function PinnedHero({
       );
       if (cancelled) return;
 
-      for (let dIdx = 0; dIdx < list.length; dIdx++) {
-        const d = list[dIdx];
-        if (cancelled || !d.sequence) continue;
-        const batchSize = 12;
-        for (let i = 1; i < d.sequence.count; i += batchSize) {
-          if (cancelled) return;
-          const batch = [];
-          for (let j = i; j < Math.min(d.sequence.count, i + batchSize); j++) {
-            batch.push(loadFrame(d, j));
+      // Stream remaining frames prioritizing whichever dish the user is currently viewing
+      const nextIdx = new Array(list.length).fill(1);
+      const batchSize = 12;
+      while (!cancelled) {
+        const curDish = Math.min(list.length - 1, Math.max(0, activeIdxRef.current));
+        let pickIdx = -1;
+        if (list[curDish]?.sequence && nextIdx[curDish] < list[curDish].sequence.count) {
+          pickIdx = curDish;
+        } else {
+          for (let i = 0; i < list.length; i++) {
+            if (list[i]?.sequence && nextIdx[i] < list[i].sequence.count) {
+              pickIdx = i;
+              break;
+            }
           }
-          await Promise.all(batch);
         }
+        if (pickIdx < 0) break;
+        const d = list[pickIdx];
+        const start = nextIdx[pickIdx];
+        const end = Math.min(d.sequence.count, start + batchSize);
+        nextIdx[pickIdx] = end;
+        const batch = [];
+        for (let j = start; j < end; j++) {
+          batch.push(loadFrame(d, j));
+        }
+        await Promise.all(batch);
       }
     })();
 
@@ -314,8 +330,11 @@ export default function PinnedHero({
           // Step smoothly (max 2 frames per tick) so every intermediate stage glides through without skipping
           const maxStep = Math.abs(diff) > 32 ? 3 : 2;
           const next = current + Math.sign(diff) * Math.min(Math.abs(diff), maxStep);
+          const beforeDrawn = lastDrawnRef.current[d.key];
           renderExactOrNearest(d, next);
-          if (next !== target) needsMore = true;
+          const afterDrawn = lastDrawnRef.current[d.key];
+          // Stop spinning if target frame isn't loaded yet (avoids 60fps redrawing frame 0)
+          if (afterDrawn !== beforeDrawn && afterDrawn !== target) needsMore = true;
         }
         if (needsMore) {
           rafRef.current = window.requestAnimationFrame(tickCatchUp);
