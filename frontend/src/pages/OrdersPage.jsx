@@ -326,6 +326,14 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
 
         {orders.length > 0 && (
           <div className="orders-controls-row">
+            <GlassSelect
+              value={dateFilter}
+              onChange={setDateFilter}
+              options={DATE_FILTER_OPTIONS}
+              ariaLabel="Filter orders by date"
+              className="orders-date-select"
+            />
+
             <div className="orders-filter-tabs" role="tablist" aria-label="Filter orders">
               {[
                 { id: "all", label: "All", count: dateFilteredOrders.length },
@@ -345,14 +353,6 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
                 </button>
               ))}
             </div>
-
-            <GlassSelect
-              value={dateFilter}
-              onChange={setDateFilter}
-              options={DATE_FILTER_OPTIONS}
-              ariaLabel="Filter orders by date"
-              className="orders-date-select"
-            />
           </div>
         )}
       </div>
