@@ -147,13 +147,13 @@ const DAL_PROCESS_CARDS = [
     num: "01",
     title: "Soak",
     desc: "Whole black urad lentils soak overnight in cool water and are scrubbed clean until every grain shines.",
-    image: "/images/dal_makhani.jpg",
+    image: "/images/dal_step_soak.jpg",
   },
   {
     num: "02",
     title: "Slow Simmer",
     desc: "Simmered gently for hours on glowing low heat with ginger, garlic, and Kashmiri red chilli until velvet-soft.",
-    image: "/images/makhani.jpg",
+    image: "/images/dal_step_simmer.jpg",
   },
   {
     num: "03",
@@ -165,7 +165,7 @@ const DAL_PROCESS_CARDS = [
     num: "04",
     title: "Swirl & Finish",
     desc: "Finished off the flame with sweet fresh cream, cultured white butter, and crushed kasuri methi.",
-    image: "/images/naan.jpg",
+    image: "/images/dal_step_finish.jpg",
   },
 ];
 
