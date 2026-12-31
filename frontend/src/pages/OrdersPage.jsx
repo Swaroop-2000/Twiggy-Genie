@@ -289,16 +289,7 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
     const key = String(o.created_at || "").slice(0, 19);
     return key && createdAtCounts[key] > 1;
   };
-  const groupOrders = orders.filter(isGroupOrder);
-  const singleOrders = orders.filter((o) => !isGroupOrder(o));
-  const tabFiltered =
-    orderTab === "single"
-      ? singleOrders
-      : orderTab === "group"
-        ? groupOrders
-        : orders;
-
-  const visibleOrders = tabFiltered.filter((o) => {
+  const dateFilteredOrders = orders.filter((o) => {
     if (dateFilter === "all") return true;
     const grp = getOrderDateGroup(o.created_at);
     if (dateFilter === "today") return grp === "Today";
@@ -307,6 +298,14 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
     if (dateFilter === "earlier") return grp === "Earlier";
     return true;
   });
+  const groupOrders = dateFilteredOrders.filter(isGroupOrder);
+  const singleOrders = dateFilteredOrders.filter((o) => !isGroupOrder(o));
+  const visibleOrders =
+    orderTab === "single"
+      ? singleOrders
+      : orderTab === "group"
+        ? groupOrders
+        : dateFilteredOrders;
 
   // Group visible orders by date label while preserving newest-first order
   const GROUP_ORDER = ["Today", "Yesterday", "Last 7 days", "Earlier"];
@@ -329,7 +328,7 @@ export default function OrdersPage({ token, latestOrder, onCartUpdate, onNotify,
           <div className="orders-controls-row">
             <div className="orders-filter-tabs" role="tablist" aria-label="Filter orders">
               {[
-                { id: "all", label: "All", count: orders.length },
+                { id: "all", label: "All", count: dateFilteredOrders.length },
                 { id: "single", label: "Single Orders", count: singleOrders.length },
                 { id: "group", label: "Group Orders", count: groupOrders.length },
               ].map((tab) => (
